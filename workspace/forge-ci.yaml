@@ -45,30 +45,38 @@ repos:
     ref: main
 
 # What a green run may release. Without this block the default is a patch
-# on every green run, and this pipeline writes two kinds of commit on its
-# own: `forge-ci: self reconcile` here whenever the image pin moves, and
-# `ci: index ...` in the register on every publish. A release moves the pin,
-# the moved pin re-renders the workflow, the re-render pushes, the push runs,
-# and the run releases again: forty-one identical releases, v0.45.68 to
-# v0.45.108, one every 33 minutes, with no member change (2026-09-05/06).
-# Both prefixes are ignored here, so a range holding nothing else skips at
-# evaluate and nothing is tagged. The vocabulary is golden's. unmatched is
-# patch, not error: an unprefixed member commit must never stop the
-# pipeline that builds the toolchain.
+# on every green run. This pipeline writes `forge-ci: self reconcile` here
+# whenever the image pin moves. A release moves the pin, the moved pin
+# re-renders the workflow, the re-render pushes, the push runs, and the run
+# releases again. That loop cut forty-one identical releases, v0.45.68 to
+# v0.45.108, one every 33 minutes, with no member change, on 2026-09-05 and
+# 2026-09-06. The ignore list names `forge-ci:`, so a range holding nothing
+# else skips at evaluate and nothing is tagged. The `ci: index` commits of
+# the register never count, because ignoreRepos on release-artifacts keeps
+# the register out of the release set.
+#
+# Every member commit subject starts with one class emoji. ⚠ marks a
+# breaking change and scores major. ✨ marks a feature and scores minor. 🐛
+# marks a fix and scores patch. 🌱 marks a bump or a clean up and scores
+# patch. 📖 marks docs and 🧹 marks tests or cosmetics, and neither releases.
+# forge-ci matches a token anywhere in the subject, and the longest token
+# wins. The ⚠ token holds no variation selector, so it matches ⚠ written
+# with U+FE0F and without it. unmatched is patch, not error: an unclassed
+# member commit must never stop the pipeline that builds the toolchain.
 versioning:
   strategy: semantic
-  # The ceiling. Every bump stays under v0: a `!:` range drops to a minor
+  # The ceiling. Every bump stays under v0: a ⚠ range drops to a minor
   # instead of crossing to v1, and a last tag already past the cap fails the
-  # release loud. Set once forge-self cut v1.0.0 from `feat!:` commits under
-  # a policy that had no ceiling declared (2026-09-06); leaving v0 is a
+  # release loud. The cap went in on 2026-09-07, after forge-self cut v1.0.0
+  # from `feat!:` commits under a policy with no ceiling. Leaving v0 is a
   # decision that changes this line, never an accident of a commit subject.
   cap: v0
   ignorePaths: ["/*.md"]
   semantic:
-    major: ["!:", "BREAKING CHANGE"]
-    minor: ["feat:"]
-    patch: ["fix:", "perf:", "build:", "deps:", "refactor:"]
-    ignore: ["docs:", "chore:", "test:", "style:", "ci:", "generated:", "forge-ci:"]
+    major: ["⚠"]
+    minor: ["✨"]
+    patch: ["🐛", "🌱"]
+    ignore: ["📖", "🧹", "forge-ci:"]
     unmatched: patch
 
 managers:
@@ -413,7 +421,6 @@ stages:
     substages:
       - name: test-all
         engine: here
-        manager: local
         # The convergence provisions mockery into the store before anything
         # builds, and a multi-repo pipeline that never syncs is refused by
         # forge-ci validate.
@@ -442,12 +449,10 @@ stages:
     substages:
       - name: build-artifacts
         engine: here
-        manager: local
         sync: true
         targets: [build-artifacts]
       - name: build-container
         engine: here
-        manager: local
         sync: true
         needs: [build-artifacts]
         targets: [build-container]
@@ -471,13 +476,10 @@ stages:
     substages:
       - name: release-artifacts
         engine: release-artifacts
-        manager: local
       - name: release-container
         engine: release-container
-        manager: local
         needs: [release-artifacts]
       - name: publish-revision
         engine: here
-        manager: local
         needs: [release-container]
         targets: [publish-revision]
