@@ -70,6 +70,16 @@ engines:
   - alias: uv
     engine: forge://github.com/alexandremahdhaoui/forge-factory/cmd/factory-runtime-archive
 
+  # The providers of the rust and pnpm runtimes below, declared as golden
+  # declares them. The rust language engine is the only provider that
+  # describes a rust toolchain. Sync renders a manifest only for a language
+  # a member declares, and no member here declares rust, so this alias
+  # provisions the runtime and writes no Cargo.toml.
+  - alias: rust
+    engine: forge://github.com/alexandremahdhaoui/forge-factory/cmd/factory-lang-rust
+  - alias: pnpm
+    engine: forge://github.com/alexandremahdhaoui/forge-factory/cmd/factory-runtime-archive
+
 # The container the pipeline's jobs run in, resolved from this factory's
 # own register like golden resolves it from theirs. Sync writes the full
 # reference into the generated .forge/toolchain-image and the pipeline
@@ -104,8 +114,16 @@ toolchain:
   # What a member's own gates need beyond Go: forge-register's
   # unread-fields walks its captured records under `uv run`. The version
   # golden adopted; provisioned into the store on the first clone.
+  #
+  # forge-factory's e2e suite syncs a sample workspace with a Go, a Rust and
+  # a web member, and that sync runs cargo update and pnpm install. The image
+  # carries neither tool, so 11 of the 23 tests failed in run 50477287778.
+  # The versions golden adopted. The pnpm release is a standalone binary
+  # that needs no node runtime.
   runtimes:
     uv: { version: "0.8.17" }
+    rust: { version: "1.97.0" }
+    pnpm: { version: "10.33.0" }
 
 state:
   engine: forge://github.com/alexandremahdhaoui/forge-ci/cmd/ci-state-git
