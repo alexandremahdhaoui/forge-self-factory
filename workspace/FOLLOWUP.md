@@ -32,7 +32,8 @@
 - The stage `integration` of forge starts the programs in `build/bin`.
   The stage `generated` builds these programs, so the target
   `forge-generated` stands before `forge-integration`. The integration
-  tests of go-gen-bpf need clang, so the toolchain script installs clang.
+  tests of go-gen-bpf need clang and llvm-strip, so the toolchain script
+  installs clang and llvm.
   The integration tests of go-gen-protobuf are skipped, because the job
   holds no protoc.
 - mockery and golangci-lint are literal pins in `toolchain.binaries`;
