@@ -347,9 +347,6 @@ targets:
     args: [test, run, lint]
     in: [forge-dev-codegen]
 
-  # forge's test-all wants a kind cluster (integration) and a container
-  # daemon (the container-build entries its `generated` regenerates), and
-  # this runner has neither. Every other stage it declares, by name.
   - alias: forge-lint-tags
     binary: forge
     args: [test, run, lint-tags]
@@ -370,28 +367,21 @@ targets:
     binary: forge
     args: [test, run, unit-nonroot]
     in: [forge]
-  # forge's e2e runner execs ./build/bin/forge-e2e in two of its cases, and
-  # `test run <stage>` builds nothing. One entry, named: the whole build
-  # would drag in the two container entries that want a daemon.
-  - alias: forge-build-e2e-runner
+  - alias: forge-integration
     binary: forge
-    args: [build, forge-e2e]
+    args: [test, run, integration]
     in: [forge]
   - alias: forge-e2e
     binary: forge
     args: [test, run, e2e]
     in: [forge]
-  - alias: forge-e2e-decl
-    binary: forge
-    args: [test, run, e2e-decl]
-    in: [forge]
-  - alias: forge-e2e-stub
-    binary: forge
-    args: [test, run, e2e-stub]
-    in: [forge]
   - alias: forge-e2e-run
     binary: forge
     args: [test, run, e2e-run]
+    in: [forge]
+  - alias: forge-generated
+    binary: forge
+    args: [test, run, generated]
     in: [forge]
 
   - alias: publish-revision
@@ -449,11 +439,10 @@ stages:
           - forge-lint
           - forge-unit
           - forge-unit-nonroot
-          - forge-build-e2e-runner
+          - forge-integration
           - forge-e2e
-          - forge-e2e-decl
-          - forge-e2e-stub
           - forge-e2e-run
+          - forge-generated
 
   # The executables the release ships, then the image built from them:
   # build-container needs build-artifacts, and that edge is the whole

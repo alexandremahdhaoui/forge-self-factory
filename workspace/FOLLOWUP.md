@@ -22,9 +22,13 @@
   back.
 - External dependencies still resolve from committed go.mod files. Move
   them to register entries once forge-self-register carries go tracks.
-- forge's test stage runs every stage it declares except `integration`
-  (a kind cluster) and `generated` (its regenerate builds container
-  entries that want a daemon). A runner with docker would close both.
+- The pipeline runs every stage that forge declares except `cluster`.
+  The stage `cluster` tests testenv-kind, testenv-lcr and
+  testenv-helm-install with a real kind cluster. The pipeline does not
+  notice a mistake in these three engines. The jobs run inside the
+  toolchain image. The image holds no docker, no kind, no helm and no
+  kubectl. A job that runs directly on the GitHub runner would close the
+  gap.
 - mockery and golangci-lint are literal pins in `toolchain.binaries`;
   they become register tracks the day forge-self-register carries go
   tracks, which is the first open item.
