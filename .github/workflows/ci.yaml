@@ -31,7 +31,7 @@ jobs:
       outcome: ${{ steps.phase.outputs.outcome }}
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/alexandremahdhaoui/forge:v0.53.1
+      image: ghcr.io/alexandremahdhaoui/forge:v0.54.0
     steps:
       - uses: actions/setup-go@v7
         with:
@@ -67,6 +67,8 @@ jobs:
 
       - name: Install the toolchain from the workspace
         run: |
+          apt-get update
+          apt-get install -y --no-install-recommends clang llvm
           (cd forge && go install ./cmd/forge)
           (cd forge-factory && go install ./cmd/...)
           (cd forge-ci && go install ./cmd/...)
@@ -126,7 +128,7 @@ jobs:
       revision: ${{ steps.phase.outputs.revision }}
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/alexandremahdhaoui/forge:v0.53.1
+      image: ghcr.io/alexandremahdhaoui/forge:v0.54.0
     steps:
       - uses: actions/setup-go@v7
         with:
@@ -162,6 +164,8 @@ jobs:
 
       - name: Install the toolchain from the workspace
         run: |
+          apt-get update
+          apt-get install -y --no-install-recommends clang llvm
           (cd forge && go install ./cmd/forge)
           (cd forge-factory && go install ./cmd/...)
           (cd forge-ci && go install ./cmd/...)
@@ -219,7 +223,7 @@ jobs:
     if: needs.evaluate.outputs.outcome == 'proceed'
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/alexandremahdhaoui/forge:v0.53.1
+      image: ghcr.io/alexandremahdhaoui/forge:v0.54.0
     steps:
       - uses: actions/setup-go@v7
         with:
@@ -255,6 +259,8 @@ jobs:
 
       - name: Install the toolchain from the workspace
         run: |
+          apt-get update
+          apt-get install -y --no-install-recommends clang llvm
           (cd forge && go install ./cmd/forge)
           (cd forge-factory && go install ./cmd/...)
           (cd forge-ci && go install ./cmd/...)
@@ -335,7 +341,7 @@ jobs:
     if: needs.evaluate.outputs.outcome == 'proceed'
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/alexandremahdhaoui/forge:v0.53.1
+      image: ghcr.io/alexandremahdhaoui/forge:v0.54.0
     steps:
       - uses: actions/setup-go@v7
         with:
@@ -371,6 +377,8 @@ jobs:
 
       - name: Install the toolchain from the workspace
         run: |
+          apt-get update
+          apt-get install -y --no-install-recommends clang llvm
           (cd forge && go install ./cmd/forge)
           (cd forge-factory && go install ./cmd/...)
           (cd forge-ci && go install ./cmd/...)
@@ -466,7 +474,7 @@ jobs:
     if: needs.evaluate.outputs.outcome == 'proceed'
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/alexandremahdhaoui/forge:v0.53.1
+      image: ghcr.io/alexandremahdhaoui/forge:v0.54.0
     steps:
       - uses: actions/setup-go@v7
         with:
@@ -502,6 +510,8 @@ jobs:
 
       - name: Install the toolchain from the workspace
         run: |
+          apt-get update
+          apt-get install -y --no-install-recommends clang llvm
           (cd forge && go install ./cmd/forge)
           (cd forge-factory && go install ./cmd/...)
           (cd forge-ci && go install ./cmd/...)
