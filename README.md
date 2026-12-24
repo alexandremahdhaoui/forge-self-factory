@@ -11,9 +11,15 @@ forge clone git@github.com:alexandremahdhaoui/forge-self-factory.git
 ```
 
 Members: forge, forge-ci, forge-factory, forge-register, the three spec
-repos, forge-self-register and forge-self-state. Every member keeps its
-go.mod and go.sum committed. No member declares a language, so sync
-generates no manifest here and the committed files stand.
+repos, forge-dev-codegen, testenv-vm, forge-self-register and
+forge-self-state. Every member keeps its go.mod and go.sum committed. No
+member declares a language, so sync generates no manifest here and the
+committed files stand.
+
+testenv-vm is a member of the workspace and not of the pipeline. A release
+of the toolchain writes no tag into testenv-vm, because the repository
+keeps its own version numbers. An address of the engine names a version or
+a commit until the pipeline publishes a track for testenv-vm.
 
 The pipeline's jobs run in the published toolchain image, resolved from
 forge-self-register's `internal:ghcr.io/alexandremahdhaoui/forge` track
