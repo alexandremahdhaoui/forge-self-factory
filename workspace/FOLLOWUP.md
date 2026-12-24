@@ -27,8 +27,24 @@
   testenv-helm-install with a real kind cluster. The pipeline does not
   notice a mistake in these three engines. The jobs run inside the
   toolchain image. The image holds no docker, no kind, no helm and no
-  kubectl. A job that runs directly on the GitHub runner would close the
-  gap.
+  kubectl. Two ways close the gap. Alexandre decides between them together
+  with the image for bubblewrap.
+  - A job directly on the GitHub runner. The runner `ubuntu-latest` holds
+    Docker 28.0.4, Kind 0.33.0, Kubectl 1.37.3 and Helm 3.22.1. The image
+    does not grow. forge-ci needs a new key, because one `container` holds
+    for every job of the engine today. The job must also fetch `forge`
+    before the first clone.
+  - The four programs in the image. The image grows by 179 MB from
+    2.42 GB. The docker client takes 43 MB, kind 11 MB, helm 66 MB and
+    kubectl 59 MB. The GitHub runner already mounts the socket of its
+    docker into the job. kind opens the cluster on 127.0.0.1 of the
+    runner, and the job container does not reach that address. forge-ci
+    needs a new key for container options such as `--network host`.
+    Bubblewrap needs the same key for `seccomp=unconfined`.
+  - Time. The stage took about four minutes on the development machine,
+    and its 16 tests took between 39 and 67 seconds of that time. The image of the
+    cluster node adds a download of 388 MB for each run on GitHub. A run
+    on GitHub is not measured.
 - The stage `integration` of forge starts the programs in `build/bin`.
   The stage `generated` builds these programs, so the target
   `forge-generated` stands before `forge-integration`. The integration
