@@ -29,6 +29,12 @@
   toolchain image. The image holds no docker, no kind, no helm and no
   kubectl. A job that runs directly on the GitHub runner would close the
   gap.
+- The stage `integration` of forge starts the programs in `build/bin`.
+  The stage `generated` builds these programs, so the target
+  `forge-generated` stands before `forge-integration`. The integration
+  tests of go-gen-bpf need clang, so the toolchain script installs clang.
+  The integration tests of go-gen-protobuf are skipped, because the job
+  holds no protoc.
 - mockery and golangci-lint are literal pins in `toolchain.binaries`;
   they become register tracks the day forge-self-register carries go
   tracks, which is the first open item.

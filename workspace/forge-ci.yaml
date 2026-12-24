@@ -156,6 +156,8 @@ engines:
         # the repos on disk. forge is already on PATH inside the image.
         bootstrapCommand: forge clone git@github.com:alexandremahdhaoui/forge-self-factory.git .
         toolchainScript: |
+          apt-get update
+          apt-get install -y --no-install-recommends clang
           (cd forge && go install ./cmd/forge)
           (cd forge-factory && go install ./cmd/...)
           (cd forge-ci && go install ./cmd/...)
@@ -439,10 +441,10 @@ stages:
           - forge-lint
           - forge-unit
           - forge-unit-nonroot
+          - forge-generated
           - forge-integration
           - forge-e2e
           - forge-e2e-run
-          - forge-generated
 
   # The executables the release ships, then the image built from them:
   # build-container needs build-artifacts, and that edge is the whole
