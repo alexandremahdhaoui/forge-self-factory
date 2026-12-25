@@ -16,8 +16,10 @@
      `signed-registry` of forge. This push starts nothing, because only a
      push to `main` tells the pipeline.
   2. Set forge in the go.mod of forge-ci, forge-factory, forge-register,
-     forge-engine-container and forge-engine-kubernetes to this commit with
-     `go get github.com/alexandremahdhaoui/forge@COMMIT` and `go mod tidy`.
+     testenv-vm, forge-engine-container and forge-engine-kubernetes to this
+     commit with `go get github.com/alexandremahdhaoui/forge@COMMIT` and
+     `go mod tidy`. The first four hold programs that check the signature
+     with the public key of this commit.
   3. Push `main` of forge-ci, then forge-factory, then forge-register. A run
      that starts now stops while it installs the toolchain.
   4. Push `main` of forge-engine-container, forge-engine-kubernetes,
