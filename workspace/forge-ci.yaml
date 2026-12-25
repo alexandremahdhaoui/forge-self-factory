@@ -85,12 +85,20 @@ versioning:
   # from `feat!:` commits under a policy with no ceiling. Leaving v0 is a
   # decision that changes this line, never an accident of a commit subject.
   cap: v0
-  ignorePaths: ["/*.md"]
+  ignorePaths:
+    - "/*.md"
   semantic:
-    major: ["⚠"]
-    minor: ["✨"]
-    patch: ["🐛", "🌱"]
-    ignore: ["📖", "🧹", "forge-ci:"]
+    major:
+      - "⚠"
+    minor:
+      - "✨"
+    patch:
+      - "🐛"
+      - "🌱"
+    ignore:
+      - "📖"
+      - "🧹"
+      - "forge-ci:"
     unmatched: patch
 
 managers:
@@ -178,10 +186,13 @@ engines:
       # a stage that writes into the register moves no key.
       caches:
         - name: tool-store
-          paths: ["~/.cache/forge"]
+          paths:
+            - "~/.cache/forge"
           key: content
         - name: toolchain
-          paths: ["~/go/bin", "~/.cache/go-build"]
+          paths:
+            - "~/go/bin"
+            - "~/.cache/go-build"
           key: repos
       # What a stage built crosses to the stages after it as an Actions
       # artifact, and here that is the image layout the build stage
@@ -203,6 +214,20 @@ engines:
         - name: ci
           kind: command
           header: |
+            # Copyright 2026 Alexandre Mahdhaoui
+            #
+            # Licensed under the Apache License, Version 2.0 (the "License");
+            # you may not use this file except in compliance with the License.
+            # You may obtain a copy of the License at
+            #
+            #     http://www.apache.org/licenses/LICENSE-2.0
+            #
+            # Unless required by applicable law or agreed to in writing, software
+            # distributed under the License is distributed on an "AS IS" BASIS,
+            # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+            # See the License for the specific language governing permissions and
+            # limitations under the License.
+
             # The toolchain's own pipeline. It stands the workspace up, gates
             # every member's suites, mints a revision pinning each sha,
             # publishes each member into forge-self-register's internal track
@@ -213,12 +238,14 @@ engines:
             # this costs nothing while nobody is pushing.
           # Quoted: a bare on is the boolean true to the YAML parser.
           "on":
-            events: [member-pushed]
+            events:
+              - member-pushed
             # A settle's own push must fire the superseding run, exactly as
             # golden's does: without this, a regenerated workflow waited for
             # the next member push to take effect.
             push:
-              branches: [main]
+              branches:
+                - main
           # A dispatched or scheduled run has no audience here: whoever caused
           # it is watching another repo's checks, or nobody typed it at all.
           reportFailure: true
@@ -237,6 +264,20 @@ engines:
             forge-ci apply --config forge-ci.yaml --root .
         - name: release
           kind: release
+          header: |
+            # Copyright 2026 Alexandre Mahdhaoui
+            #
+            # Licensed under the Apache License, Version 2.0 (the "License");
+            # you may not use this file except in compliance with the License.
+            # You may obtain a copy of the License at
+            #
+            #     http://www.apache.org/licenses/LICENSE-2.0
+            #
+            # Unless required by applicable law or agreed to in writing, software
+            # distributed under the License is distributed on an "AS IS" BASIS,
+            # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+            # See the License for the specific language governing permissions and
+            # limitations under the License.
           # It stands the workspace up to reach the toolchain, and that clone
           # reaches private members.
           secret: FORGE_CI_GITHUB_TOKEN
@@ -301,7 +342,8 @@ engines:
       # a version tag on it means nothing and its `ci: index` commits must
       # not count as a change to release. It stays in repos: so the revision
       # keeps pinning its sha.
-      ignoreRepos: [forge-self-register]
+      ignoreRepos:
+        - forge-self-register
   # No assets glob: the build stage builds every command whose build entry
   # declares platforms:, each recorded as an artifact named
   # <name>_<os>_<arch>, and the release publishes exactly those records. A
@@ -320,14 +362,16 @@ engines:
     manager: local
     spec:
       image: ghcr.io/alexandremahdhaoui/forge
-      movingTags: [latest]
+      movingTags:
+        - latest
       # GHCR accepts the per-run Actions token or a classic PAT with
       # write:packages; a fine-grained PAT has no packages capability, so
       # this engine reads the token the workflow's token: true injects.
       tokenEnv: GITHUB_TOKEN
 
 state: ci-state
-triggers: [on-change]
+triggers:
+  - on-change
 
 targets:
   # Every stage each member declares, which is what test-all means: build,
@@ -336,8 +380,12 @@ targets:
   # repos, so a release shipped executables that no gate had seen.
   - alias: test-all
     binary: forge
-    args: [test-all]
-    in: [forge-ci, forge-factory, forge-register]
+    args:
+      - test-all
+    in:
+      - forge-ci
+      - forge-factory
+      - forge-register
 
   # forge-dev-codegen's lint alone. Its unit stage drives cargo against a
   # sibling checkout named songe-common, which is a member of no factory,
@@ -346,50 +394,94 @@ targets:
   # FOLLOWUP; running the gate that can run is the part that is honest.
   - alias: codegen-lint
     binary: forge
-    args: [test, run, lint]
-    in: [forge-dev-codegen]
+    args:
+      - test
+      - run
+      - lint
+    in:
+      - forge-dev-codegen
 
   - alias: forge-lint-tags
     binary: forge
-    args: [test, run, lint-tags]
-    in: [forge]
+    args:
+      - test
+      - run
+      - lint-tags
+    in:
+      - forge
   - alias: forge-lint-license
     binary: forge
-    args: [test, run, lint-license]
-    in: [forge]
+    args:
+      - test
+      - run
+      - lint-license
+    in:
+      - forge
   - alias: forge-lint
     binary: forge
-    args: [test, run, lint]
-    in: [forge]
+    args:
+      - test
+      - run
+      - lint
+    in:
+      - forge
   - alias: forge-unit
     binary: forge
-    args: [test, run, unit]
-    in: [forge]
+    args:
+      - test
+      - run
+      - unit
+    in:
+      - forge
   - alias: forge-unit-nonroot
     binary: forge
-    args: [test, run, unit-nonroot]
-    in: [forge]
+    args:
+      - test
+      - run
+      - unit-nonroot
+    in:
+      - forge
   - alias: forge-integration
     binary: forge
-    args: [test, run, integration]
-    in: [forge]
+    args:
+      - test
+      - run
+      - integration
+    in:
+      - forge
   - alias: forge-e2e
     binary: forge
-    args: [test, run, e2e]
-    in: [forge]
+    args:
+      - test
+      - run
+      - e2e
+    in:
+      - forge
   - alias: forge-e2e-run
     binary: forge
-    args: [test, run, e2e-run]
-    in: [forge]
+    args:
+      - test
+      - run
+      - e2e-run
+    in:
+      - forge
   - alias: forge-generated
     binary: forge
-    args: [test, run, generated]
-    in: [forge]
+    args:
+      - test
+      - run
+      - generated
+    in:
+      - forge
 
   - alias: publish-revision
     binary: forge
-    args: [test, run, publish-members]
-    in: [forge-self-register]
+    args:
+      - test
+      - run
+      - publish-members
+    in:
+      - forge-self-register
 
   # Build every toolchain command for every platform its build entry
   # declares. The entry's platforms: is the whole declaration and forge
@@ -401,16 +493,25 @@ targets:
   # reaches the binaries through FORGE_CI_REVISION.
   - alias: build-artifacts
     binary: forge
-    args: [build]
-    in: [forge, forge-ci, forge-factory, forge-register]
+    args:
+      - build
+    in:
+      - forge
+      - forge-ci
+      - forge-factory
+      - forge-register
 
   # Assemble the toolchain image from what build-artifacts cross-built. It
   # runs in the factory because that is the one place the whole workspace is
   # visible.
   - alias: build-container
     binary: forge
-    args: [test, run, build-container]
-    in: [forge-self-factory]
+    args:
+      - test
+      - run
+      - build-container
+    in:
+      - forge-self-factory
 
 # Test, then build, then release. Stage order separates what must be proven
 # from what is published; inside a stage, `needs:` on a substage says what
@@ -455,12 +556,15 @@ stages:
       - name: build-artifacts
         engine: here
         sync: true
-        targets: [build-artifacts]
+        targets:
+          - build-artifacts
       - name: build-container
         engine: here
         sync: true
-        needs: [build-artifacts]
-        targets: [build-container]
+        needs:
+          - build-artifacts
+        targets:
+          - build-container
 
   # Three publishes, declared the same way anything else is, in the order
   # their `needs:` declare. Every artifact substage records the release
@@ -483,8 +587,11 @@ stages:
         engine: release-artifacts
       - name: release-container
         engine: release-container
-        needs: [release-artifacts]
+        needs:
+          - release-artifacts
       - name: publish-revision
         engine: here
-        needs: [release-container]
-        targets: [publish-revision]
+        needs:
+          - release-container
+        targets:
+          - publish-revision
