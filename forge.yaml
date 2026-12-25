@@ -73,7 +73,7 @@ build:
   - name: toolchain
     src: .
     dest: ./build/images
-    engine: forge://container-build-simple
+    engine: forge://github.com/alexandremahdhaoui/forge-container/cmd/container-build-simple
     # The platforms assembled, one manifest each in the index: the same
     # declaration every build entry carries.
     platforms: [linux/amd64, linux/arm64]

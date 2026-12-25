@@ -58,6 +58,10 @@ repos:
     url: git@github.com:alexandremahdhaoui/forge-testenv.git
     ref: main
 
+  - name: forge-container
+    url: git@github.com:alexandremahdhaoui/forge-container.git
+    ref: main
+
   - name: forge-self-factory
     url: git@github.com:alexandremahdhaoui/forge-self-factory.git
     ref: main
@@ -275,6 +279,7 @@ engines:
         - forge-revision-spec
         - forge-register-spec
         - forge-testenv
+        - forge-container
       notify:
         owner: alexandremahdhaoui
         factory: forge-self-factory
@@ -450,6 +455,55 @@ targets:
     in:
       - forge-testenv
 
+  - alias: container-lint-tags
+    binary: forge
+    args:
+      - test
+      - run
+      - lint-tags
+    in:
+      - forge-container
+  - alias: container-lint-license
+    binary: forge
+    args:
+      - test
+      - run
+      - lint-license
+    in:
+      - forge-container
+  - alias: container-lint
+    binary: forge
+    args:
+      - test
+      - run
+      - lint
+    in:
+      - forge-container
+  - alias: container-unit
+    binary: forge
+    args:
+      - test
+      - run
+      - unit
+    in:
+      - forge-container
+  - alias: container-generated
+    binary: forge
+    args:
+      - test
+      - run
+      - generated
+    in:
+      - forge-container
+  - alias: container-integration
+    binary: forge
+    args:
+      - test
+      - run
+      - integration
+    in:
+      - forge-container
+
   - alias: publish-revision
     binary: forge
     args: [test, run, publish-members]
@@ -472,6 +526,7 @@ targets:
       - forge-factory
       - forge-register
       - forge-testenv
+      - forge-container
 
   # Assemble the toolchain image from what build-artifacts cross-built. It
   # runs in the factory because that is the one place the whole workspace is
@@ -521,6 +576,12 @@ stages:
           - testenv-generated
           - testenv-integration
           - testenv-demo
+          - container-lint-tags
+          - container-lint-license
+          - container-lint
+          - container-unit
+          - container-generated
+          - container-integration
 
   # The executables the release ships, then the image built from them:
   # build-container needs build-artifacts, and that edge is the whole
