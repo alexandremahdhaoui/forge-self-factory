@@ -17,7 +17,7 @@ jobs:
   release:
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/alexandremahdhaoui/forge:v0.57.0
+      image: ghcr.io/alexandremahdhaoui/forge:v0.58.0
     steps:
       - uses: actions/setup-go@v7
         with:
