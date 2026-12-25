@@ -30,10 +30,9 @@
      releases all members.
   7. Set forge in the go.mod of both engine repositories to the released
      version, and delete the branch `signed-registry`.
-  8. testenv-stack now belongs to forge. Write `forge://testenv-stack` in
-     songe-e2e after the release of forge. Push the branch
-     testenv-stack-in-forge of forge-dev-codegen after that change, because
-     the branch deletes the old engine.
+  8. testenv-stack now belongs to forge, and step 4 deletes the old engine in
+     forge-dev-codegen. Write `forge://testenv-stack` in every repository
+     that uses the engine as soon as the release exists.
 - 2026-09-08, closed: the interim pseudo-version pin is gone. This
   pipeline released v0.46.0 (revision f1e614159919) under `versioning.cap:
   v0`, golden-register carries it by proof on all five internal tracks,
