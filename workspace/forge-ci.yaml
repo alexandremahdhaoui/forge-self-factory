@@ -269,7 +269,10 @@ engines:
           stepName: Run the toolchain pipeline
           secret: FORGE_CI_GITHUB_TOKEN
           # Only the job of the stage release gets the key. The stage test
-          # runs the code of every member and never sees the key.
+          # runs the code of every member and never sees the key. In the job
+          # of the stage release forge-ci takes the key out of its
+          # environment and hands it only to release-artifacts, so the image
+          # push and publish-members never see the key.
           stageSecrets:
             - stage: release
               secret: FORGE_REGISTRY_KEY

@@ -37,9 +37,9 @@ cat ~/forge-registry-public-key.pem >> pkg/engineregistry/public-keys.pem
 ```
 
 Run the second command in the repository forge and commit the file. forge-ci
-must name this commit of forge in its `go.mod` before the next release. Add
-a new public key below the old one when you change the key, because an older
-release keeps its signature.
+must name this commit of forge in its `go.mod` before the next release. When
+you change the key, put the new public key above the old one in the file. The
+old key stays, because an older release keeps its signature.
 
 The pipeline's jobs run in the published toolchain image, resolved from
 forge-self-register's `internal:ghcr.io/alexandremahdhaoui/forge` track
