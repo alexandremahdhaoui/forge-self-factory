@@ -13,7 +13,9 @@
      forge-engine-container to the pushed commit with
      `go get github.com/alexandremahdhaoui/forge@COMMIT`.
      Both repositories need packages of forge that no release holds yet.
-     Push both repositories.
+     Push forge-engine-container first and forge-engine-kubernetes second,
+     because the forge.yaml of forge-engine-kubernetes names an engine of
+     forge-engine-container.
   3. Push this repository. The pipeline tests all members and releases them.
   4. Set forge in both go.mod files to the released version.
   5. testenv-stack now belongs to forge. Write `forge://testenv-stack` in
