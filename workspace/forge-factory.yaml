@@ -132,7 +132,7 @@ toolchain:
       version: v3.7.3
     - name: golangci-lint
       module: github.com/golangci/golangci-lint/v2/cmd/golangci-lint
-      version: v2.13.1
+      version: v2.16.0
 
   # What a member's own gates need beyond Go: forge-register's
   # unread-fields walks its captured records under `uv run`. The version
