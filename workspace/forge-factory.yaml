@@ -54,6 +54,12 @@ repos:
   - name: forge-dev-codegen
     url: git@github.com:alexandremahdhaoui/forge-dev-codegen.git
 
+  - name: forge-engine-kubernetes
+    url: git@github.com:alexandremahdhaoui/forge-engine-kubernetes.git
+
+  - name: forge-engine-container
+    url: git@github.com:alexandremahdhaoui/forge-engine-container.git
+
   - name: testenv-vm
     url: git@github.com:alexandremahdhaoui/testenv-vm.git
 

@@ -11,9 +11,9 @@ forge clone git@github.com:alexandremahdhaoui/forge-self-factory.git
 ```
 
 Members: forge, forge-ci, forge-factory, forge-register, the three spec
-repos, forge-dev-codegen, testenv-vm, forge-self-register and
-forge-self-state. Every member keeps its go.mod and go.sum committed. No
-member declares a language, so sync generates no manifest here and the
+repos, forge-dev-codegen, forge-engine-kubernetes, forge-engine-container,
+testenv-vm, forge-self-register and forge-self-state. Every member keeps
+its go.mod and go.sum committed. No member declares a language, so sync generates no manifest here and the
 committed files stand.
 
 testenv-vm is a member of the workspace and not of the pipeline. A release

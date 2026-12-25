@@ -2,6 +2,24 @@
 
 ## Open
 
+- 2026-12-25, order for the move of the container engines and the test
+  environment engines out of forge. A release of forge before the push of
+  this repository is not possible. The stage `build-container` builds the
+  toolchain image with container-build-simple, and the new forge no longer
+  has this engine at the old address.
+  1. Push forge. The pipeline fails once in `build-container` and releases
+     nothing.
+  2. Set forge in the go.mod of forge-engine-kubernetes and
+     forge-engine-container to the pushed commit with
+     `go get github.com/alexandremahdhaoui/forge@COMMIT`.
+     Both repositories need packages of forge that no release holds yet.
+     Push both repositories.
+  3. Push this repository. The pipeline tests all members and releases them.
+  4. Set forge in both go.mod files to the released version.
+  5. testenv-stack now belongs to forge. Write `forge://testenv-stack` in
+     songe-e2e after the release of forge. Push the branch
+     testenv-stack-in-forge of forge-dev-codegen after that change, because
+     the branch deletes the old engine.
 - 2026-09-08, closed: the interim pseudo-version pin is gone. This
   pipeline released v0.46.0 (revision f1e614159919) under `versioning.cap:
   v0`, golden-register carries it by proof on all five internal tracks,

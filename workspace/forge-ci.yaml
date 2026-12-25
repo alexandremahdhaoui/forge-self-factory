@@ -54,6 +54,14 @@ repos:
     url: git@github.com:alexandremahdhaoui/forge-dev-codegen.git
     ref: main
 
+  - name: forge-engine-kubernetes
+    url: git@github.com:alexandremahdhaoui/forge-engine-kubernetes.git
+    ref: main
+
+  - name: forge-engine-container
+    url: git@github.com:alexandremahdhaoui/forge-engine-container.git
+    ref: main
+
   - name: forge-self-factory
     url: git@github.com:alexandremahdhaoui/forge-self-factory.git
     ref: main
@@ -311,6 +319,8 @@ engines:
         - forge-ci-spec
         - forge-revision-spec
         - forge-register-spec
+        - forge-engine-kubernetes
+        - forge-engine-container
       notify:
         owner: alexandremahdhaoui
         factory: forge-self-factory
@@ -473,6 +483,114 @@ targets:
       - generated
     in:
       - forge
+  - alias: forge-demo-testenv-stack
+    binary: forge
+    args:
+      - test
+      - run
+      - demo-testenv-stack
+    in:
+      - forge
+
+  # Every stage of forge-engine-kubernetes except cluster, which needs kind and docker
+  # and the image of the pipeline carries neither.
+  - alias: kubernetes-lint-tags
+    binary: forge
+    args:
+      - test
+      - run
+      - lint-tags
+    in:
+      - forge-engine-kubernetes
+  - alias: kubernetes-lint-license
+    binary: forge
+    args:
+      - test
+      - run
+      - lint-license
+    in:
+      - forge-engine-kubernetes
+  - alias: kubernetes-lint
+    binary: forge
+    args:
+      - test
+      - run
+      - lint
+    in:
+      - forge-engine-kubernetes
+  - alias: kubernetes-unit
+    binary: forge
+    args:
+      - test
+      - run
+      - unit
+    in:
+      - forge-engine-kubernetes
+  - alias: kubernetes-generated
+    binary: forge
+    args:
+      - test
+      - run
+      - generated
+    in:
+      - forge-engine-kubernetes
+  - alias: kubernetes-integration
+    binary: forge
+    args:
+      - test
+      - run
+      - integration
+    in:
+      - forge-engine-kubernetes
+
+  - alias: container-lint-tags
+    binary: forge
+    args:
+      - test
+      - run
+      - lint-tags
+    in:
+      - forge-engine-container
+  - alias: container-lint-license
+    binary: forge
+    args:
+      - test
+      - run
+      - lint-license
+    in:
+      - forge-engine-container
+  - alias: container-lint
+    binary: forge
+    args:
+      - test
+      - run
+      - lint
+    in:
+      - forge-engine-container
+  - alias: container-unit
+    binary: forge
+    args:
+      - test
+      - run
+      - unit
+    in:
+      - forge-engine-container
+  - alias: container-generated
+    binary: forge
+    args:
+      - test
+      - run
+      - generated
+    in:
+      - forge-engine-container
+  - alias: container-integration
+    binary: forge
+    args:
+      - test
+      - run
+      - integration
+    in:
+      - forge-engine-container
 
   - alias: publish-revision
     binary: forge
@@ -500,6 +618,8 @@ targets:
       - forge-ci
       - forge-factory
       - forge-register
+      - forge-engine-kubernetes
+      - forge-engine-container
 
   # Assemble the toolchain image from what build-artifacts cross-built. It
   # runs in the factory because that is the one place the whole workspace is
@@ -546,6 +666,19 @@ stages:
           - forge-integration
           - forge-e2e
           - forge-e2e-run
+          - forge-demo-testenv-stack
+          - kubernetes-lint-tags
+          - kubernetes-lint-license
+          - kubernetes-lint
+          - kubernetes-unit
+          - kubernetes-generated
+          - kubernetes-integration
+          - container-lint-tags
+          - container-lint-license
+          - container-lint
+          - container-unit
+          - container-generated
+          - container-integration
 
   # The executables the release ships, then the image built from them:
   # build-container needs build-artifacts, and that edge is the whole
