@@ -31,7 +31,7 @@ jobs:
       outcome: ${{ steps.phase.outputs.outcome }}
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/alexandremahdhaoui/forge:v0.54.0
+      image: ghcr.io/alexandremahdhaoui/forge:v0.55.0
     steps:
       - uses: actions/setup-go@v7
         with:
@@ -128,7 +128,7 @@ jobs:
       revision: ${{ steps.phase.outputs.revision }}
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/alexandremahdhaoui/forge:v0.54.0
+      image: ghcr.io/alexandremahdhaoui/forge:v0.55.0
     steps:
       - uses: actions/setup-go@v7
         with:
@@ -223,7 +223,7 @@ jobs:
     if: needs.evaluate.outputs.outcome == 'proceed'
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/alexandremahdhaoui/forge:v0.54.0
+      image: ghcr.io/alexandremahdhaoui/forge:v0.55.0
     steps:
       - uses: actions/setup-go@v7
         with:
@@ -341,7 +341,7 @@ jobs:
     if: needs.evaluate.outputs.outcome == 'proceed'
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/alexandremahdhaoui/forge:v0.54.0
+      image: ghcr.io/alexandremahdhaoui/forge:v0.55.0
     steps:
       - uses: actions/setup-go@v7
         with:
@@ -474,7 +474,7 @@ jobs:
     if: needs.evaluate.outputs.outcome == 'proceed'
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/alexandremahdhaoui/forge:v0.54.0
+      image: ghcr.io/alexandremahdhaoui/forge:v0.55.0
     steps:
       - uses: actions/setup-go@v7
         with:
