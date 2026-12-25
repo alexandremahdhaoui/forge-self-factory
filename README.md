@@ -16,10 +16,30 @@ testenv-vm, forge-self-register and forge-self-state. Every member keeps
 its go.mod and go.sum committed. No member declares a language, so sync generates no manifest here and the
 committed files stand.
 
-testenv-vm is a member of the workspace and not of the pipeline. A release
-of the toolchain writes no tag into testenv-vm, because the repository
-keeps its own version numbers. An address of the engine names a version or
-a commit until the pipeline publishes a track for testenv-vm.
+testenv-vm gets the common version of the toolchain with each release. The
+old addresses with `@v0.16.0` keep working. The pipeline runs the stages of
+testenv-vm that need no virtual machine. The stages `integration`,
+`e2e_libvirt`, `e2e_libvirt_delete` and `e2e_boot` need libvirt and
+`/dev/kvm`, so a person runs these four stages on a machine with libvirt.
+
+Each release carries `index.json`, the signed registry of engines. The
+registry names the address, the kind and the checksum of every engine
+program, and forge finds `forge://testenv-kind` there. The secret
+`FORGE_REGISTRY_KEY` of this repository holds the private Ed25519 key that
+signs the registry. A release without the secret fails before its first
+write. forge holds the public key in `pkg/engineregistry/public-keys.pem`.
+The first command creates the pair of keys. The second command adds the
+public key to forge.
+
+```sh
+openssl genpkey -algorithm ed25519 | tee >(openssl pkey -pubout > ~/forge-registry-public-key.pem) | gh secret set FORGE_REGISTRY_KEY -R alexandremahdhaoui/forge-self-factory
+cat ~/forge-registry-public-key.pem >> pkg/engineregistry/public-keys.pem
+```
+
+Run the second command in the repository forge and commit the file. forge-ci
+must name this commit of forge in its `go.mod` before the next release. Add
+a new public key below the old one when you change the key, because an older
+release keeps its signature.
 
 The pipeline's jobs run in the published toolchain image, resolved from
 forge-self-register's `internal:ghcr.io/alexandremahdhaoui/forge` track

@@ -62,6 +62,10 @@ repos:
     url: git@github.com:alexandremahdhaoui/forge-engine-container.git
     ref: main
 
+  - name: testenv-vm
+    url: git@github.com:alexandremahdhaoui/testenv-vm.git
+    ref: main
+
   - name: forge-self-factory
     url: git@github.com:alexandremahdhaoui/forge-self-factory.git
     ref: main
@@ -218,6 +222,10 @@ engines:
         # release step needs contents:write on each member it tags.
         - name: FORGE_CI_GITHUB_TOKEN
           fromEnv: FORGE_CI_GITHUB_TOKEN
+        # The private Ed25519 key that signs the registry of engines. A run
+        # without this secret fails in its first job.
+        - name: FORGE_REGISTRY_KEY
+          fromEnv: FORGE_REGISTRY_KEY
       workflows:
         - name: ci
           kind: command
@@ -260,6 +268,11 @@ engines:
           job: apply
           stepName: Run the toolchain pipeline
           secret: FORGE_CI_GITHUB_TOKEN
+          # Only the job of the stage release gets the key. The stage test
+          # runs the code of every member and never sees the key.
+          stageSecrets:
+            - stage: release
+              secret: FORGE_REGISTRY_KEY
           # Each release engine names its credential in its own spec. The
           # binary release uses the PAT; the image push uses the per-run
           # Actions token, because GHCR takes only that token or a classic
@@ -321,6 +334,7 @@ engines:
         - forge-register-spec
         - forge-engine-kubernetes
         - forge-engine-container
+        - testenv-vm
       notify:
         owner: alexandremahdhaoui
         factory: forge-self-factory
@@ -348,6 +362,9 @@ engines:
     spec:
       repo: alexandremahdhaoui/forge-self-factory
       tokenEnv: FORGE_CI_GITHUB_TOKEN
+      # index.json also names every engine of the members, and the release
+      # carries the signature index.json.sig. forge finds forge://NAME there.
+      signingKeyEnv: FORGE_REGISTRY_KEY
       # The register is written by this very release (publish-revision), so
       # a version tag on it means nothing and its `ci: index` commits must
       # not count as a change to release. It stays in repos: so the revision
@@ -592,6 +609,51 @@ targets:
     in:
       - forge-engine-container
 
+  # The stages of testenv-vm that need no virtual machine. The stages
+  # integration, e2e_libvirt, e2e_libvirt_delete and e2e_boot need libvirt
+  # and /dev/kvm. A runner has neither, and these stages would skip every
+  # test and pass.
+  - alias: vm-lint-tags
+    binary: forge
+    args:
+      - test
+      - run
+      - lint-tags
+    in:
+      - testenv-vm
+  - alias: vm-lint-license
+    binary: forge
+    args:
+      - test
+      - run
+      - lint-license
+    in:
+      - testenv-vm
+  - alias: vm-lint
+    binary: forge
+    args:
+      - test
+      - run
+      - lint
+    in:
+      - testenv-vm
+  - alias: vm-unit
+    binary: forge
+    args:
+      - test
+      - run
+      - unit
+    in:
+      - testenv-vm
+  - alias: vm-e2e
+    binary: forge
+    args:
+      - test
+      - run
+      - e2e
+    in:
+      - testenv-vm
+
   - alias: publish-revision
     binary: forge
     args:
@@ -618,8 +680,10 @@ targets:
       - forge-ci
       - forge-factory
       - forge-register
+      - forge-dev-codegen
       - forge-engine-kubernetes
       - forge-engine-container
+      - testenv-vm
 
   # Assemble the toolchain image from what build-artifacts cross-built. It
   # runs in the factory because that is the one place the whole workspace is
@@ -679,6 +743,11 @@ stages:
           - container-unit
           - container-generated
           - container-integration
+          - vm-lint-tags
+          - vm-lint-license
+          - vm-lint
+          - vm-unit
+          - vm-e2e
 
   # The executables the release ships, then the image built from them:
   # build-container needs build-artifacts, and that edge is the whole
