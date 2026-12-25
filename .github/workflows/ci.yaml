@@ -47,7 +47,7 @@ jobs:
       outcome: ${{ steps.phase.outputs.outcome }}
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/alexandremahdhaoui/forge:v0.58.1
+      image: ghcr.io/alexandremahdhaoui/forge:v0.59.0
     steps:
       - uses: actions/setup-go@v7
         with:
@@ -71,7 +71,7 @@ jobs:
       - name: Name the toolchain by the members it is built from
         id: toolchain-key
         run: |
-          echo "key=$(for d in forge forge-ci forge-factory forge-register forge-ci-spec forge-revision-spec forge-register-spec forge-self-register forge-dev-codegen forge-self-factory; do git -C "$d" rev-parse HEAD; done | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+          echo "key=$(for d in forge forge-ci forge-factory forge-register forge-ci-spec forge-revision-spec forge-register-spec forge-self-register forge-dev-codegen forge-engine-kubernetes forge-engine-container testenv-vm forge-self-factory; do git -C "$d" rev-parse HEAD; done | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
       - name: Restore the toolchain
         id: toolchain-cache
@@ -146,7 +146,7 @@ jobs:
       revision: ${{ steps.phase.outputs.revision }}
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/alexandremahdhaoui/forge:v0.58.1
+      image: ghcr.io/alexandremahdhaoui/forge:v0.59.0
     steps:
       - uses: actions/setup-go@v7
         with:
@@ -170,7 +170,7 @@ jobs:
       - name: Name the toolchain by the members it is built from
         id: toolchain-key
         run: |
-          echo "key=$(for d in forge forge-ci forge-factory forge-register forge-ci-spec forge-revision-spec forge-register-spec forge-self-register forge-dev-codegen forge-self-factory; do git -C "$d" rev-parse HEAD; done | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+          echo "key=$(for d in forge forge-ci forge-factory forge-register forge-ci-spec forge-revision-spec forge-register-spec forge-self-register forge-dev-codegen forge-engine-kubernetes forge-engine-container testenv-vm forge-self-factory; do git -C "$d" rev-parse HEAD; done | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
       - name: Restore the toolchain
         id: toolchain-cache
@@ -243,7 +243,7 @@ jobs:
     if: needs.evaluate.outputs.outcome == 'proceed'
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/alexandremahdhaoui/forge:v0.58.1
+      image: ghcr.io/alexandremahdhaoui/forge:v0.59.0
     steps:
       - uses: actions/setup-go@v7
         with:
@@ -267,7 +267,7 @@ jobs:
       - name: Name the toolchain by the members it is built from
         id: toolchain-key
         run: |
-          echo "key=$(for d in forge forge-ci forge-factory forge-register forge-ci-spec forge-revision-spec forge-register-spec forge-self-register forge-dev-codegen forge-self-factory; do git -C "$d" rev-parse HEAD; done | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+          echo "key=$(for d in forge forge-ci forge-factory forge-register forge-ci-spec forge-revision-spec forge-register-spec forge-self-register forge-dev-codegen forge-engine-kubernetes forge-engine-container testenv-vm forge-self-factory; do git -C "$d" rev-parse HEAD; done | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
       - name: Restore the toolchain
         id: toolchain-cache
@@ -364,7 +364,7 @@ jobs:
     if: needs.evaluate.outputs.outcome == 'proceed'
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/alexandremahdhaoui/forge:v0.58.1
+      image: ghcr.io/alexandremahdhaoui/forge:v0.59.0
     steps:
       - uses: actions/setup-go@v7
         with:
@@ -388,7 +388,7 @@ jobs:
       - name: Name the toolchain by the members it is built from
         id: toolchain-key
         run: |
-          echo "key=$(for d in forge forge-ci forge-factory forge-register forge-ci-spec forge-revision-spec forge-register-spec forge-self-register forge-dev-codegen forge-self-factory; do git -C "$d" rev-parse HEAD; done | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+          echo "key=$(for d in forge forge-ci forge-factory forge-register forge-ci-spec forge-revision-spec forge-register-spec forge-self-register forge-dev-codegen forge-engine-kubernetes forge-engine-container testenv-vm forge-self-factory; do git -C "$d" rev-parse HEAD; done | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
       - name: Restore the toolchain
         id: toolchain-cache
@@ -492,15 +492,15 @@ jobs:
         with:
           path: ~/.cache/forge
           key: tool-store-${{ runner.os }}-${{ steps.tool-store-key.outputs.key }}
-  release:
-    name: release
+  index:
+    name: index
     needs:
       - evaluate
       - build
     if: needs.evaluate.outputs.outcome == 'proceed'
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/alexandremahdhaoui/forge:v0.58.1
+      image: ghcr.io/alexandremahdhaoui/forge:v0.59.0
     steps:
       - uses: actions/setup-go@v7
         with:
@@ -524,7 +524,198 @@ jobs:
       - name: Name the toolchain by the members it is built from
         id: toolchain-key
         run: |
-          echo "key=$(for d in forge forge-ci forge-factory forge-register forge-ci-spec forge-revision-spec forge-register-spec forge-self-register forge-dev-codegen forge-self-factory; do git -C "$d" rev-parse HEAD; done | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+          echo "key=$(for d in forge forge-ci forge-factory forge-register forge-ci-spec forge-revision-spec forge-register-spec forge-self-register forge-dev-codegen forge-engine-kubernetes forge-engine-container testenv-vm forge-self-factory; do git -C "$d" rev-parse HEAD; done | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the toolchain
+        id: toolchain-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/go/bin
+            ~/.cache/go-build
+          key: toolchain-${{ runner.os }}-${{ steps.toolchain-key.outputs.key }}
+
+      - name: Install the toolchain from the workspace
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends clang llvm
+          (cd forge && go install ./cmd/forge)
+          (cd forge-factory && go install ./cmd/...)
+          (cd forge-ci && go install ./cmd/...)
+          (cd forge-register && go install ./cmd/...)
+          echo "$HOME/go/bin" >> "$GITHUB_PATH"
+          # forge's own suites run forge's engines from this checkout, the
+          # way forge's .envrc has every developer run them: a checkout's
+          # forge is labelled by git describe, and an engine resolved by
+          # that label through the proxy is a version that does not exist
+          # (run 93). Run-local resolves forge://<engine> to `go run
+          # ./cmd/<engine>` here, so every member tests the engines of the
+          # commit under test, not the image's.
+          echo "FORGE_RUN_LOCAL_ENABLED=true" >> "$GITHUB_ENV"
+          echo "FORGE_RUN_LOCAL_BASEDIR=$PWD/forge" >> "$GITHUB_ENV"
+
+      - name: Save the toolchain
+        if: steps.toolchain-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/go/bin
+            ~/.cache/go-build
+          key: toolchain-${{ runner.os }}-${{ steps.toolchain-key.outputs.key }}
+
+      - name: Bring back what the jobs before this one built
+        uses: actions/download-artifact@v8
+        with:
+          pattern: built-${{ github.run_id }}-*
+          merge-multiple: true
+          path: .forge-ci/carried
+
+      - name: Unpack it
+        run: |
+          mkdir -p .forge-ci/artifacts
+          for f in .forge-ci/carried/*.tar; do
+            [ -e "$f" ] || continue
+            tar -xf "$f" -C .forge-ci/artifacts
+          done
+
+      - name: Mark what was here before this job ran
+        run: |
+          mkdir -p .forge-ci/artifacts
+          touch .forge-ci/pack-mark
+
+      - name: Run stage index
+        id: phase
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FORGE_CI_GITHUB_TOKEN: ${{ secrets.FORGE_CI_GITHUB_TOKEN }}
+        run: |
+          forge-ci apply --config forge-ci.yaml --root . --phase stages --stage index --revision ${{ needs.evaluate.outputs.revision }}
+
+      - name: Pack what this job built
+        id: pack
+        run: |
+          if [ -d .forge-ci/artifacts ]; then
+            find .forge-ci/artifacts -type f -newer .forge-ci/pack-mark -printf '%P\n' > .forge-ci/pack-list
+          else
+            : > .forge-ci/pack-list
+          fi
+          if [ -s .forge-ci/pack-list ]; then
+            mkdir -p .forge-ci/carried
+            tar -cf .forge-ci/carried/built-index.tar -C .forge-ci/artifacts -T .forge-ci/pack-list
+            echo packed=true >> "$GITHUB_OUTPUT"
+          else
+            echo packed=false >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Keep what this job built for the jobs after it
+        if: steps.pack.outputs.packed == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: built-${{ github.run_id }}-index
+          path: .forge-ci/carried/built-index.tar
+          retention-days: 7
+
+      - name: Name the tool store by its content
+        id: tool-store-key
+        if: always()
+        run: |
+          echo "key=$(find ~/.cache/forge -mindepth 1 -maxdepth 4 2>/dev/null | sort | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+          echo "present=$([ -d ~/.cache/forge ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - name: Save the tool store
+        if: always() && steps.tool-store-key.outputs.present == 'true' && steps.tool-store.outputs.cache-matched-key != format('tool-store-{0}-{1}', runner.os, steps.tool-store-key.outputs.key)
+        uses: actions/cache/save@v6
+        with:
+          path: ~/.cache/forge
+          key: tool-store-${{ runner.os }}-${{ steps.tool-store-key.outputs.key }}
+  sign:
+    name: Sign the registry of engines
+    needs:
+      - evaluate
+      - index
+    if: needs.evaluate.outputs.outcome == 'proceed'
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Bring back what index built
+        uses: actions/download-artifact@v8
+        with:
+          pattern: built-${{ github.run_id }}-index
+          merge-multiple: true
+
+      - name: Sign the registry with openssl
+        id: sign
+        env:
+          REVISION: ${{ needs.evaluate.outputs.revision }}
+          FORGE_REGISTRY_KEY: ${{ secrets.FORGE_REGISTRY_KEY }}
+        run: |
+          for archive in built-index.tar; do
+            if [ -f "$archive" ] && tar -tf "$archive" | grep -x registry/index.json > found; then
+              tar -xOf "$archive" registry/index.json > index.json
+            fi
+          done
+          if [ ! -f index.json ]; then
+            echo "the stage index wrote no registry, so nothing waits for a signature"
+            echo signed=false >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if ! grep -E "\"revision\": *\"$REVISION\"" index.json > found; then
+            echo "::error::The registry belongs to another revision than $REVISION, which this run releases, so nothing signs it."
+            exit 1
+          fi
+          if [ -z "$FORGE_REGISTRY_KEY" ]; then
+            echo "::error::The secret FORGE_REGISTRY_KEY is missing, so nothing can sign the registry of engines. Store the private key as the secret FORGE_REGISTRY_KEY of alexandremahdhaoui/forge-self-factory."
+            exit 1
+          fi
+          mkdir -p "$(dirname registry/index.json)"
+          if ! printf '%s\n' "$FORGE_REGISTRY_KEY" | openssl pkeyutl -sign -rawin -inkey /dev/stdin -in index.json -out registry/index.json.sig; then
+            echo "::error::The secret FORGE_REGISTRY_KEY holds no private Ed25519 key in the PEM form that openssl genpkey writes."
+            exit 1
+          fi
+          tar -caf built-sign.tar registry/index.json.sig
+          echo signed=true >> "$GITHUB_OUTPUT"
+
+      - name: Keep the signature for the jobs after this one
+        if: steps.sign.outputs.signed == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: built-${{ github.run_id }}-sign
+          path: built-sign.tar
+          retention-days: 7
+  release:
+    name: release
+    needs:
+      - evaluate
+      - index
+      - sign
+    if: needs.evaluate.outputs.outcome == 'proceed'
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/alexandremahdhaoui/forge:v0.59.0
+    steps:
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.26"
+
+      - name: Restore the tool store
+        id: tool-store
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.cache/forge
+          key: tool-store-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            tool-store-${{ runner.os }}-
+
+      - name: Check out the workspace around this repo
+        run: |
+          git config --global url."https://x-access-token:${{ secrets.FORGE_CI_GITHUB_TOKEN }}@github.com/".insteadOf "git@github.com:"
+          git config --global url."https://x-access-token:${{ secrets.FORGE_CI_GITHUB_TOKEN }}@github.com/alexandremahdhaoui/".insteadOf "https://github.com/alexandremahdhaoui/"
+          forge clone git@github.com:alexandremahdhaoui/forge-self-factory.git .
+
+      - name: Name the toolchain by the members it is built from
+        id: toolchain-key
+        run: |
+          echo "key=$(for d in forge forge-ci forge-factory forge-register forge-ci-spec forge-revision-spec forge-register-spec forge-self-register forge-dev-codegen forge-engine-kubernetes forge-engine-container testenv-vm forge-self-factory; do git -C "$d" rev-parse HEAD; done | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
       - name: Restore the toolchain
         id: toolchain-cache
@@ -636,6 +827,8 @@ jobs:
       - evaluate
       - test
       - build
+      - index
+      - sign
       - release
     if: always()
     runs-on: ubuntu-latest
@@ -645,7 +838,7 @@ jobs:
           TOKEN: ${{ github.token }}
           TITLE: "ci is failing"
           RESULTS: ${{ join(needs.*.result, ' ') }}
-          OUTCOMES: ${{ needs.self-reconcile.outputs.outcome }} ${{ needs.evaluate.outputs.outcome }} ${{ needs.test.outputs.outcome }} ${{ needs.build.outputs.outcome }} ${{ needs.release.outputs.outcome }}
+          OUTCOMES: ${{ needs.self-reconcile.outputs.outcome }} ${{ needs.evaluate.outputs.outcome }} ${{ needs.test.outputs.outcome }} ${{ needs.build.outputs.outcome }} ${{ needs.index.outputs.outcome }} ${{ needs.sign.outputs.outcome }} ${{ needs.release.outputs.outcome }}
         run: |
           verdict=green
           for outcome in $OUTCOMES; do
