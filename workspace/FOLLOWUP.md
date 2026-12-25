@@ -11,15 +11,16 @@
   0. Wait until no run of the pipeline works, because each job clones `main`
      again. Compare the newest release with `LastReleaseWithoutRegistry` in
      `pkg/engineregistry/reader.go` of forge. Both must be the same version.
-  1. Create the pair of keys with the two commands in README.md, and commit
+  1. Create the pair of keys with the command in README.md, and commit
      the public key in forge. Push this commit to the branch
      `signed-registry` of forge. This push starts nothing, because only a
      push to `main` tells the pipeline.
   2. Set forge in the go.mod of forge-ci, forge-factory, forge-register,
      testenv-vm, forge-engine-container and forge-engine-kubernetes to this
      commit with `go get github.com/alexandremahdhaoui/forge@COMMIT` and
-     `go mod tidy`. The first four hold programs that check the signature
-     with the public key of this commit.
+     `go mod tidy`. The programs of all six repositories carry the list of
+     public keys of this commit. Run all stages after this step and not
+     before, because this step changes the last commit of each repository.
   3. Push `main` of forge-ci, then forge-factory, then forge-register. A run
      that starts now stops while it installs the toolchain.
   4. Push `main` of forge-engine-container, forge-engine-kubernetes,

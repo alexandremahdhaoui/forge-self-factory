@@ -28,30 +28,37 @@ program, and forge finds `forge://testenv-kind` there. The secret
 `FORGE_REGISTRY_KEY` of this repository holds the private Ed25519 key that
 signs the registry. A release without the secret fails before its first
 write. forge holds the public key in `pkg/engineregistry/public-keys.pem`.
-Run both commands with bash in the repository forge. The first command
-creates the pair of keys and stores the private key only as the secret. The
-second command puts the public key at the top of the file.
+Run the command with bash in the repository forge. The command creates the
+pair of keys, stores the private key only as the secret and puts the public
+key at the top of the file. The file stays unchanged when GitHub refuses the
+secret.
 
 ```sh
-openssl genpkey -algorithm ed25519 | tee >(openssl pkey -pubout > new-public-key.pem) | gh secret set FORGE_REGISTRY_KEY -R alexandremahdhaoui/forge-self-factory
-cat pkg/engineregistry/public-keys.pem >> new-public-key.pem && mv new-public-key.pem pkg/engineregistry/public-keys.pem
+(
+  key=$(openssl genpkey -algorithm ed25519) &&
+  printf '%s\n' "$key" | openssl pkey -pubout -out new-public-key.pem &&
+  printf '%s\n' "$key" | gh secret set FORGE_REGISTRY_KEY -R alexandremahdhaoui/forge-self-factory &&
+  cat pkg/engineregistry/public-keys.pem >> new-public-key.pem &&
+  mv new-public-key.pem pkg/engineregistry/public-keys.pem
+)
 ```
 
-Commit the file. forge-ci must name this commit of forge in its `go.mod`
-before the next release. The same two commands change the key later. The old
+Commit the file. Every repository with an engine must name this commit of
+forge in its `go.mod` before the next release, because each engine carries
+the list of public keys. The same command changes the key later. The old
 public key stays in the file, because an older release keeps its signature.
 
 Nobody keeps a copy of the private key, and GitHub never shows a secret
-again. A lost key therefore means a new pair of keys. Run the same two
-commands to create the new pair. `forge-ci bootstrap` keeps the stored key.
+again. A lost key therefore means a new pair of keys. Run the same command
+to create the new pair. `forge-ci bootstrap` keeps the stored key.
 `forge-ci bootstrap --force` writes every secret again and needs a new value
-for `FORGE_REGISTRY_KEY`, so change this key only with the two commands.
+for `FORGE_REGISTRY_KEY`, so change this key only with the command above.
 
 The table shows who can read the private key.
 
 | Moment | Who can read the private key |
 |---|---|
-| The first command runs | The programs of your user on your machine. The key stands in no file and in no shell history. |
+| The command for the key runs | The programs of your user on your machine. The key stands in no file and in no shell history. |
 | The secret is stored | Nobody. GitHub shows only the name of the secret. |
 | The jobs `self-reconcile`, `evaluate`, `test`, `build`, `index` and `release` run | Nobody. These jobs do not name the secret, so GitHub does not send it. |
 | The job `sign` runs | `openssl`, the shell of this one step, the runner of GitHub and the two GitHub actions that move files. |
