@@ -10,10 +10,12 @@ name: ci
 
 on:
   repository_dispatch:
-    types: [member-pushed]
+    types:
+      - member-pushed
   workflow_dispatch: {}
   push:
-    branches: [main]
+    branches:
+      - main
 
 permissions:
   contents: write
@@ -49,6 +51,7 @@ jobs:
       - name: Check out the workspace around this repo
         run: |
           git config --global url."https://x-access-token:${{ secrets.FORGE_CI_GITHUB_TOKEN }}@github.com/".insteadOf "git@github.com:"
+          git config --global url."https://x-access-token:${{ secrets.FORGE_CI_GITHUB_TOKEN }}@github.com/alexandremahdhaoui/".insteadOf "https://github.com/alexandremahdhaoui/"
           forge clone git@github.com:alexandremahdhaoui/forge-self-factory.git .
 
       - name: Name the toolchain by the members it is built from
@@ -121,7 +124,8 @@ jobs:
           key: tool-store-${{ runner.os }}-${{ steps.tool-store-key.outputs.key }}
   evaluate:
     name: Evaluate next steps
-    needs: [self-reconcile]
+    needs:
+      - self-reconcile
     if: needs.self-reconcile.outputs.outcome == 'converged'
     outputs:
       outcome: ${{ steps.phase.outputs.outcome }}
@@ -146,6 +150,7 @@ jobs:
       - name: Check out the workspace around this repo
         run: |
           git config --global url."https://x-access-token:${{ secrets.FORGE_CI_GITHUB_TOKEN }}@github.com/".insteadOf "git@github.com:"
+          git config --global url."https://x-access-token:${{ secrets.FORGE_CI_GITHUB_TOKEN }}@github.com/alexandremahdhaoui/".insteadOf "https://github.com/alexandremahdhaoui/"
           forge clone git@github.com:alexandremahdhaoui/forge-self-factory.git .
 
       - name: Name the toolchain by the members it is built from
@@ -219,7 +224,8 @@ jobs:
           key: tool-store-${{ runner.os }}-${{ steps.tool-store-key.outputs.key }}
   test:
     name: test
-    needs: [evaluate]
+    needs:
+      - evaluate
     if: needs.evaluate.outputs.outcome == 'proceed'
     runs-on: ubuntu-latest
     container:
@@ -241,6 +247,7 @@ jobs:
       - name: Check out the workspace around this repo
         run: |
           git config --global url."https://x-access-token:${{ secrets.FORGE_CI_GITHUB_TOKEN }}@github.com/".insteadOf "git@github.com:"
+          git config --global url."https://x-access-token:${{ secrets.FORGE_CI_GITHUB_TOKEN }}@github.com/alexandremahdhaoui/".insteadOf "https://github.com/alexandremahdhaoui/"
           forge clone git@github.com:alexandremahdhaoui/forge-self-factory.git .
 
       - name: Name the toolchain by the members it is built from
@@ -337,7 +344,9 @@ jobs:
           key: tool-store-${{ runner.os }}-${{ steps.tool-store-key.outputs.key }}
   build:
     name: build
-    needs: [evaluate, test]
+    needs:
+      - evaluate
+      - test
     if: needs.evaluate.outputs.outcome == 'proceed'
     runs-on: ubuntu-latest
     container:
@@ -359,6 +368,7 @@ jobs:
       - name: Check out the workspace around this repo
         run: |
           git config --global url."https://x-access-token:${{ secrets.FORGE_CI_GITHUB_TOKEN }}@github.com/".insteadOf "git@github.com:"
+          git config --global url."https://x-access-token:${{ secrets.FORGE_CI_GITHUB_TOKEN }}@github.com/alexandremahdhaoui/".insteadOf "https://github.com/alexandremahdhaoui/"
           forge clone git@github.com:alexandremahdhaoui/forge-self-factory.git .
 
       - name: Name the toolchain by the members it is built from
@@ -470,7 +480,9 @@ jobs:
           key: tool-store-${{ runner.os }}-${{ steps.tool-store-key.outputs.key }}
   release:
     name: release
-    needs: [evaluate, build]
+    needs:
+      - evaluate
+      - build
     if: needs.evaluate.outputs.outcome == 'proceed'
     runs-on: ubuntu-latest
     container:
@@ -492,6 +504,7 @@ jobs:
       - name: Check out the workspace around this repo
         run: |
           git config --global url."https://x-access-token:${{ secrets.FORGE_CI_GITHUB_TOKEN }}@github.com/".insteadOf "git@github.com:"
+          git config --global url."https://x-access-token:${{ secrets.FORGE_CI_GITHUB_TOKEN }}@github.com/alexandremahdhaoui/".insteadOf "https://github.com/alexandremahdhaoui/"
           forge clone git@github.com:alexandremahdhaoui/forge-self-factory.git .
 
       - name: Name the toolchain by the members it is built from
@@ -604,7 +617,12 @@ jobs:
 
   report:
     name: Report the result of this run
-    needs: [self-reconcile, evaluate, test, build, release]
+    needs:
+      - self-reconcile
+      - evaluate
+      - test
+      - build
+      - release
     if: always()
     runs-on: ubuntu-latest
     steps:

@@ -35,6 +35,7 @@ jobs:
       - name: Check out the workspace around this repo
         run: |
           git config --global url."https://x-access-token:${{ secrets.FORGE_CI_GITHUB_TOKEN }}@github.com/".insteadOf "git@github.com:"
+          git config --global url."https://x-access-token:${{ secrets.FORGE_CI_GITHUB_TOKEN }}@github.com/alexandremahdhaoui/".insteadOf "https://github.com/alexandremahdhaoui/"
           forge clone git@github.com:alexandremahdhaoui/forge-self-factory.git .
 
       - name: Name the toolchain by the members it is built from
