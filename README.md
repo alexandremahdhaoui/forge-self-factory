@@ -43,10 +43,11 @@ secret.
 )
 ```
 
-Commit the file. Every repository with an engine must name this commit of
-forge in its `go.mod` before the next release, because each engine carries
-the list of public keys. The same command changes the key later. The old
-public key stays in the file, because an older release keeps its signature.
+Commit the file. Every repository whose programs contain the list of public
+keys must name this commit of forge in its `go.mod` before the next release.
+`workspace/FOLLOWUP.md` names these repositories. The same command changes
+the key later. The old public key stays in the file, because an older
+release keeps its signature.
 
 Nobody keeps a copy of the private key, and GitHub never shows a secret
 again. A lost key therefore means a new pair of keys. Run the same command
@@ -68,8 +69,9 @@ A release publishes in two steps. The stage `index` writes the registry, and
 the stage `release` publishes it after the job `sign`. The command
 `forge-ci apply` on your machine has no job `sign`, so it never releases the
 toolchain. The command `forge-ci release` reads `workspace/forge-ci.yaml`
-from GitHub at the commit that it releases. The file declares a signature
-for the releases, so the command refuses this repository in every directory.
+from GitHub at the commit that it releases and at the newest commit of
+`main`. The newest file declares a signature for the releases, so the
+command refuses this repository in every directory and at every commit.
 
 The job `sign` takes the registry only from the stage `index` of the same
 run, and the registry must name the revision of this run. The job cannot
