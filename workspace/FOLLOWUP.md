@@ -29,7 +29,10 @@
      and says that the registry has no signature.
   6. Push `main` of this repository without `[skip ci]`. The first run writes
      the new workflow and pushes it. The second run tests, signs and
-     releases all members.
+     releases all members. This push also deletes
+     `.github/workflows/release.yaml`. forge-ci never deletes the file of a
+     workflow that forge-ci.yaml no longer declares, so the commit holds
+     the deletion.
   7. Set forge in the go.mod of both engine repositories to the released
      version, and delete the branch `signed-registry`.
   8. testenv-stack now belongs to forge, and step 4 deletes the old engine in

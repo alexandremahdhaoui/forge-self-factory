@@ -41,6 +41,12 @@ Commit the file. forge-ci must name this commit of forge in its `go.mod`
 before the next release. The same two commands change the key later. The old
 public key stays in the file, because an older release keeps its signature.
 
+Nobody keeps a copy of the private key, and GitHub never shows a secret
+again. A lost key therefore means a new pair of keys. Run the same two
+commands to create the new pair. `forge-ci bootstrap` keeps the stored key.
+`forge-ci bootstrap --force` writes every secret again and needs a new value
+for `FORGE_REGISTRY_KEY`, so change this key only with the two commands.
+
 The table shows who can read the private key.
 
 | Moment | Who can read the private key |
@@ -54,7 +60,13 @@ The table shows who can read the private key.
 A release publishes in two steps. The stage `index` writes the registry, and
 the stage `release` publishes it after the job `sign`. The command
 `forge-ci apply` on your machine has no job `sign`, so it never releases the
-toolchain.
+toolchain. The command `forge-ci release` refuses this repository, because
+`workspace/forge-ci.yaml` declares a signature for its releases.
+
+The job `sign` takes the registry only from the stage `index` of the same
+run, and the registry must name the revision of this run. The job cannot
+notice a member that writes a wrong registry with the right revision inside
+the stage `index`.
 
 The pipeline's jobs run in the published toolchain image, resolved from
 forge-self-register's `internal:ghcr.io/alexandremahdhaoui/forge` track
