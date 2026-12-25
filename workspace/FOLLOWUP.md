@@ -2,27 +2,35 @@
 
 ## Open
 
-- 2026-12-25, order for the move of the container engines and the test
-  environment engines out of forge. A release of forge before the push of
-  this repository is not possible. The stage `build-container` builds the
-  toolchain image with container-build-simple, and the new forge no longer
-  has this engine at the old address.
-  0. Create the pair of keys for the registry of engines with the two
-     commands in README.md, and commit the public key in forge. Set forge in
-     the go.mod of forge-ci, forge-factory and forge-register to this commit.
-     Without the public key every release fails and names the missing key.
-  1. Push forge. The pipeline fails once in `build-container` and releases
-     nothing.
-  2. Set forge in the go.mod of forge-engine-kubernetes and
-     forge-engine-container to the pushed commit with
-     `go get github.com/alexandremahdhaoui/forge@COMMIT`.
-     Both repositories need packages of forge that no release holds yet.
-     Push forge-engine-container first and forge-engine-kubernetes second,
-     because the forge.yaml of forge-engine-kubernetes names an engine of
-     forge-engine-container.
-  3. Push this repository. The pipeline tests all members and releases them.
-  4. Set forge in both go.mod files to the released version.
-  5. testenv-stack now belongs to forge. Write `forge://testenv-stack` in
+- 2026-12-25, order of the pushes for the first signed release. The old
+  forge-ci publishes the new forge without a signature, so `main` of forge
+  comes after `main` of forge-ci. A dry run with copies of the repositories
+  and a fake GitHub proved this danger. The same dry run proved that no
+  state between the steps below publishes anything. The last commit of every
+  repository carries `[skip ci]`, except the last commit of this repository.
+  0. Wait until no run of the pipeline works, because each job clones `main`
+     again. Compare the newest release with `LastReleaseWithoutRegistry` in
+     `pkg/engineregistry/reader.go` of forge. Both must be the same version.
+  1. Create the pair of keys with the two commands in README.md, and commit
+     the public key in forge. Push this commit to the branch
+     `signed-registry` of forge. This push starts nothing, because only a
+     push to `main` tells the pipeline.
+  2. Set forge in the go.mod of forge-ci, forge-factory, forge-register,
+     forge-engine-container and forge-engine-kubernetes to this commit with
+     `go get github.com/alexandremahdhaoui/forge@COMMIT` and `go mod tidy`.
+  3. Push `main` of forge-ci, then forge-factory, then forge-register. A run
+     that starts now stops while it installs the toolchain.
+  4. Push `main` of forge-engine-container, forge-engine-kubernetes,
+     testenv-vm and forge-dev-codegen in this order. The forge.yaml of
+     forge-engine-kubernetes names an engine of forge-engine-container.
+  5. Push `main` of forge. A run that starts now stops before its first write
+     and says that the registry has no signature.
+  6. Push `main` of this repository without `[skip ci]`. The first run writes
+     the new workflow and pushes it. The second run tests, signs and
+     releases all members.
+  7. Set forge in the go.mod of both engine repositories to the released
+     version, and delete the branch `signed-registry`.
+  8. testenv-stack now belongs to forge. Write `forge://testenv-stack` in
      songe-e2e after the release of forge. Push the branch
      testenv-stack-in-forge of forge-dev-codegen after that change, because
      the branch deletes the old engine.

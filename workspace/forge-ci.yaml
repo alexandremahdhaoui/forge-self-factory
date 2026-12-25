@@ -215,7 +215,7 @@ engines:
       # One apply as jobs: self-reconcile, evaluate, then one per stage.
       # A stage's job runs its substages in the waves their `needs:` declare
       # and asks the promotion itself; the job of the stage after waits on
-      # it. Five jobs a run, and a failure shows the stage it happened in.
+      # it. A failure shows the stage it happened in.
       jobs: stage
       secrets:
         # Reads every toolchain member and pushes the state repo; the
@@ -268,14 +268,15 @@ engines:
           job: apply
           stepName: Run the toolchain pipeline
           secret: FORGE_CI_GITHUB_TOKEN
-          # Only the job of the stage release gets the key. The stage test
-          # runs the code of every member and never sees the key. In the job
-          # of the stage release forge-ci takes the key out of its
-          # environment and hands it only to release-artifacts, so the image
-          # push and publish-members never see the key.
-          stageSecrets:
-            - stage: release
-              secret: FORGE_REGISTRY_KEY
+          # The stage index writes the registry of engines. The job sign then
+          # signs the registry, and only this job names the key. The job runs
+          # openssl and starts no program of a member, so no engine shares a
+          # machine with the key. One way to the key stays open. A program
+          # that steals FORGE_CI_GITHUB_TOKEN can push another workflow, and
+          # that workflow could read the key.
+          signature:
+            stage: index
+            secret: FORGE_REGISTRY_KEY
           # Each release engine names its credential in its own spec. The
           # binary release uses the PAT; the image push uses the per-run
           # Actions token, because GHCR takes only that token or a classic
@@ -365,9 +366,6 @@ engines:
     spec:
       repo: alexandremahdhaoui/forge-self-factory
       tokenEnv: FORGE_CI_GITHUB_TOKEN
-      # index.json also names every engine of the members, and the release
-      # carries the signature index.json.sig. forge finds forge://NAME there.
-      signingKeyEnv: FORGE_REGISTRY_KEY
       # The register is written by this very release (publish-revision), so
       # a version tag on it means nothing and its `ci: index` commits must
       # not count as a change to release. It stays in repos: so the revision
@@ -770,6 +768,15 @@ stages:
           - build-artifacts
         targets:
           - build-container
+
+  # The engine release-artifacts writes the registry of engines here and
+  # publishes nothing. The job sign signs the registry. The same engine finds
+  # the signature in the stage release and publishes.
+  - name: index
+    promotion: all-pass
+    substages:
+      - name: registry
+        engine: release-artifacts
 
   # Three publishes, declared the same way anything else is, in the order
   # their `needs:` declare. Every artifact substage records the release

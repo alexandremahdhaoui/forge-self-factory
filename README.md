@@ -28,18 +28,33 @@ program, and forge finds `forge://testenv-kind` there. The secret
 `FORGE_REGISTRY_KEY` of this repository holds the private Ed25519 key that
 signs the registry. A release without the secret fails before its first
 write. forge holds the public key in `pkg/engineregistry/public-keys.pem`.
-The first command creates the pair of keys. The second command adds the
-public key to forge.
+Run both commands with bash in the repository forge. The first command
+creates the pair of keys and stores the private key only as the secret. The
+second command puts the public key at the top of the file.
 
 ```sh
-openssl genpkey -algorithm ed25519 | tee >(openssl pkey -pubout > ~/forge-registry-public-key.pem) | gh secret set FORGE_REGISTRY_KEY -R alexandremahdhaoui/forge-self-factory
-cat ~/forge-registry-public-key.pem >> pkg/engineregistry/public-keys.pem
+openssl genpkey -algorithm ed25519 | tee >(openssl pkey -pubout > new-public-key.pem) | gh secret set FORGE_REGISTRY_KEY -R alexandremahdhaoui/forge-self-factory
+cat pkg/engineregistry/public-keys.pem >> new-public-key.pem && mv new-public-key.pem pkg/engineregistry/public-keys.pem
 ```
 
-Run the second command in the repository forge and commit the file. forge-ci
-must name this commit of forge in its `go.mod` before the next release. When
-you change the key, put the new public key above the old one in the file. The
-old key stays, because an older release keeps its signature.
+Commit the file. forge-ci must name this commit of forge in its `go.mod`
+before the next release. The same two commands change the key later. The old
+public key stays in the file, because an older release keeps its signature.
+
+The table shows who can read the private key.
+
+| Moment | Who can read the private key |
+|---|---|
+| The first command runs | The programs of your user on your machine. The key stands in no file and in no shell history. |
+| The secret is stored | Nobody. GitHub shows only the name of the secret. |
+| The jobs `self-reconcile`, `evaluate`, `test`, `build`, `index` and `release` run | Nobody. These jobs do not name the secret, so GitHub does not send it. |
+| The job `sign` runs | `openssl`, the shell of this one step, the runner of GitHub and the two GitHub actions that move files. |
+| Any time | Everybody who can push a workflow to this repository. The token `FORGE_CI_GITHUB_TOKEN` can do that, and the programs of the members can read this token in all jobs except `sign`. |
+
+A release publishes in two steps. The stage `index` writes the registry, and
+the stage `release` publishes it after the job `sign`. The command
+`forge-ci apply` on your machine has no job `sign`, so it never releases the
+toolchain.
 
 The pipeline's jobs run in the published toolchain image, resolved from
 forge-self-register's `internal:ghcr.io/alexandremahdhaoui/forge` track
