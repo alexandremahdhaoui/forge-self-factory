@@ -7,6 +7,10 @@
   this repository is not possible. The stage `build-container` builds the
   toolchain image with container-build-simple, and the new forge no longer
   has this engine at the old address.
+  0. Create the pair of keys for the registry of engines with the two
+     commands in README.md, and commit the public key in forge. Set forge in
+     the go.mod of forge-ci, forge-factory and forge-register to this commit.
+     Without the public key every release fails and names the missing key.
   1. Push forge. The pipeline fails once in `build-container` and releases
      nothing.
   2. Set forge in the go.mod of forge-engine-kubernetes and
