@@ -54,6 +54,10 @@ repos:
     url: git@github.com:alexandremahdhaoui/forge-dev-codegen.git
     ref: main
 
+  - name: forge-testenv
+    url: git@github.com:alexandremahdhaoui/forge-testenv.git
+    ref: main
+
   - name: forge-self-factory
     url: git@github.com:alexandremahdhaoui/forge-self-factory.git
     ref: main
@@ -270,6 +274,7 @@ engines:
         - forge-ci-spec
         - forge-revision-spec
         - forge-register-spec
+        - forge-testenv
       notify:
         owner: alexandremahdhaoui
         factory: forge-self-factory
@@ -386,6 +391,65 @@ targets:
     args: [test, run, generated]
     in: [forge]
 
+  # Every stage of forge-testenv except cluster, which needs kind and docker
+  # and the image of the pipeline carries neither.
+  - alias: testenv-lint-tags
+    binary: forge
+    args:
+      - test
+      - run
+      - lint-tags
+    in:
+      - forge-testenv
+  - alias: testenv-lint-license
+    binary: forge
+    args:
+      - test
+      - run
+      - lint-license
+    in:
+      - forge-testenv
+  - alias: testenv-lint
+    binary: forge
+    args:
+      - test
+      - run
+      - lint
+    in:
+      - forge-testenv
+  - alias: testenv-unit
+    binary: forge
+    args:
+      - test
+      - run
+      - unit
+    in:
+      - forge-testenv
+  - alias: testenv-generated
+    binary: forge
+    args:
+      - test
+      - run
+      - generated
+    in:
+      - forge-testenv
+  - alias: testenv-integration
+    binary: forge
+    args:
+      - test
+      - run
+      - integration
+    in:
+      - forge-testenv
+  - alias: testenv-demo
+    binary: forge
+    args:
+      - test
+      - run
+      - demo-testenv-stack
+    in:
+      - forge-testenv
+
   - alias: publish-revision
     binary: forge
     args: [test, run, publish-members]
@@ -402,7 +466,12 @@ targets:
   - alias: build-artifacts
     binary: forge
     args: [build]
-    in: [forge, forge-ci, forge-factory, forge-register]
+    in:
+      - forge
+      - forge-ci
+      - forge-factory
+      - forge-register
+      - forge-testenv
 
   # Assemble the toolchain image from what build-artifacts cross-built. It
   # runs in the factory because that is the one place the whole workspace is
@@ -445,6 +514,13 @@ stages:
           - forge-integration
           - forge-e2e
           - forge-e2e-run
+          - testenv-lint-tags
+          - testenv-lint-license
+          - testenv-lint
+          - testenv-unit
+          - testenv-generated
+          - testenv-integration
+          - testenv-demo
 
   # The executables the release ships, then the image built from them:
   # build-container needs build-artifacts, and that edge is the whole

@@ -54,6 +54,9 @@ repos:
   - name: forge-dev-codegen
     url: git@github.com:alexandremahdhaoui/forge-dev-codegen.git
 
+  - name: forge-testenv
+    url: git@github.com:alexandremahdhaoui/forge-testenv.git
+
   - name: testenv-vm
     url: git@github.com:alexandremahdhaoui/testenv-vm.git
 
