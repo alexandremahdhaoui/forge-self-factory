@@ -60,8 +60,9 @@ The table shows who can read the private key.
 A release publishes in two steps. The stage `index` writes the registry, and
 the stage `release` publishes it after the job `sign`. The command
 `forge-ci apply` on your machine has no job `sign`, so it never releases the
-toolchain. The command `forge-ci release` refuses this repository, because
-`workspace/forge-ci.yaml` declares a signature for its releases.
+toolchain. The command `forge-ci release` reads `workspace/forge-ci.yaml`
+from GitHub at the commit that it releases. The file declares a signature
+for the releases, so the command refuses this repository in every directory.
 
 The job `sign` takes the registry only from the stage `index` of the same
 run, and the registry must name the revision of this run. The job cannot
