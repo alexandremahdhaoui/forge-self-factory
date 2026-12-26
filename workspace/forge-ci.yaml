@@ -170,7 +170,7 @@ engines:
       setup:
         - uses: actions/setup-go@v7
           with:
-            go-version: "1.27"
+            go-version: "1.27.5"
       workspace:
         # A container carries tools and not members, so this is what puts
         # the repos on disk. forge is already on PATH inside the image.
