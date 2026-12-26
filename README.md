@@ -144,8 +144,9 @@ runs the image `alpine/openssl`, pinned by its digest. The programs in this
 image are identical to the packages of Alpine Linux. The step signs two
 files. `SHA256SUMS` contains the digest of the archive with all built files
 and of the result of the job. `index.json` contains the digest of every
-engine program. The job `release` runs `forge-ci verify` before it uses a
-file, so a file that changed after the signature stops the release.
+engine program. The job `release` runs `forge-ci verify` before it uses
+a file of the job `build`, so a file that changed after the signature stops
+the release. The signature does not cover the result of the job `test`.
 
 The build and the signing step run on the same machine. A bad library in
 the build can therefore change a program before the signature, and the
