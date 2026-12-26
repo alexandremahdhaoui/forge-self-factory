@@ -170,7 +170,7 @@ engines:
       setup:
         - uses: actions/setup-go@v7
           with:
-            go-version: "1.26"
+            go-version: "1.27"
       workspace:
         # A container carries tools and not members, so this is what puts
         # the repos on disk. forge is already on PATH inside the image.
@@ -192,10 +192,6 @@ engines:
           # commit under test, not the image's.
           echo "FORGE_RUN_LOCAL_ENABLED=true" >> "$GITHUB_ENV"
           echo "FORGE_RUN_LOCAL_BASEDIR=$PWD/forge" >> "$GITHUB_ENV"
-      # What every job restores before its bootstrap and saves after: the
-      # tool store, and what the toolchain script installs, keyed on the
-      # heads of the repos above so five jobs compile the toolchain once and
-      # a stage that writes into the register moves no key.
       caches:
         - name: tool-store
           paths:
@@ -268,14 +264,11 @@ engines:
           job: apply
           stepName: Run the toolchain pipeline
           secret: FORGE_CI_GITHUB_TOKEN
-          # The stage index writes the registry of engines. The job sign then
-          # signs the registry, and only this job names the key. The job runs
-          # openssl and starts no program of a member, so no engine shares a
-          # machine with the key. One way to the key stays open. A program
-          # that steals FORGE_CI_GITHUB_TOKEN can push another workflow, and
-          # that workflow could read the key.
+          # The job build signs its files directly after the build, in a step
+          # that runs an openssl image. Only this step gets the key. The job
+          # release verifies the signature before it uses a file.
           signature:
-            stage: index
+            stage: build
             secret: FORGE_REGISTRY_KEY
           # Each release engine names its credential in its own spec. The
           # binary release uses the PAT; the image push uses the per-run
@@ -749,15 +742,15 @@ stages:
           - build-artifacts
         targets:
           - build-container
-
-  # The engine release-artifacts writes the registry of engines here and
-  # publishes nothing. The job sign signs the registry. The same engine finds
-  # the signature in the stage release and publishes.
-  - name: index
-    promotion: all-pass
-    substages:
+      # The engine release-artifacts writes the registry of engines and
+      # publishes nothing in this stage. The job signs the registry together
+      # with all other files.
       - name: registry
         engine: release-artifacts
+        uses: []
+        needs:
+          - build-artifacts
+          - build-container
 
   # Three publishes, declared the same way anything else is, in the order
   # their `needs:` declare. Every artifact substage records the release
@@ -778,8 +771,12 @@ stages:
     substages:
       - name: release-artifacts
         engine: release-artifacts
+        uses:
+          - build/build-artifacts
       - name: release-container
         engine: release-container
+        uses:
+          - build/build-container
         needs:
           - release-artifacts
       - name: publish-revision

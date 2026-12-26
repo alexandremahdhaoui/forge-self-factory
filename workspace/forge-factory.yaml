@@ -129,7 +129,7 @@ toolchain:
   binaries:
     - name: mockery
       module: github.com/vektra/mockery/v3
-      version: v3.7.3
+      version: v3.9.2
     - name: golangci-lint
       module: github.com/golangci/golangci-lint/v2/cmd/golangci-lint
       version: v2.16.0
