@@ -134,19 +134,13 @@ toolchain:
       module: github.com/golangci/golangci-lint/v2/cmd/golangci-lint
       version: v2.16.0
 
-  # What a member's own gates need beyond Go: forge-register's
-  # unread-fields walks its captured records under `uv run`. The version
-  # golden adopted; provisioned into the store on the first clone.
-  #
-  # forge-factory's e2e suite syncs a sample workspace with a Go, a Rust and
-  # a web member, and that sync runs cargo update and pnpm install. The image
-  # carries neither tool, so 11 of the 23 tests failed in run 50477287778.
-  # The versions golden adopted. The pnpm release is a standalone binary
-  # that needs no node runtime.
   runtimes:
-    uv: { version: "0.8.17" }
-    rust: { version: "1.97.0" }
-    pnpm: { version: "10.33.0" }
+    uv:
+      version: "0.14.0"
+    rust:
+      version: "1.97.0"
+    pnpm:
+      version: "10.33.0"
 
 state:
   engine: forge://github.com/alexandremahdhaoui/forge-ci/cmd/ci-state-git
