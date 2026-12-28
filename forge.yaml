@@ -56,7 +56,7 @@ build:
         - "-c"
         - >-
           GOOS="$FORGE_OS" GOARCH="$FORGE_ARCH" CGO_ENABLED=0
-          go install github.com/git-lfs/git-lfs/v3@v3.8.0 &&
+          go install github.com/git-lfs/git-lfs/v3@v3.8.1 &&
           p="$(go env GOPATH)/bin/${FORGE_OS}_${FORGE_ARCH}/git-lfs" &&
           { [ -f "$p" ] || p="$(go env GOPATH)/bin/git-lfs"; } &&
           out="build/bin/git-lfs_${FORGE_OS}_${FORGE_ARCH}" &&
