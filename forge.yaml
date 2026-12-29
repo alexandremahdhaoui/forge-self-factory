@@ -148,7 +148,7 @@ build:
       labels:
         org.opencontainers.image.source: https://github.com/alexandremahdhaoui/forge-self-factory
         org.opencontainers.image.description: The forge toolchain. Every command, on debian.
-        org.opencontainers.image.licenses: Apache-2.0 AND MIT AND LGPL-2.0-or-later
+        org.opencontainers.image.licenses: Apache-2.0 AND MIT AND LGPL-2.1-or-later
 
 test:
   - name: lint-license
