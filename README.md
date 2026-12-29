@@ -22,6 +22,14 @@ testenv-vm that need no virtual machine. The stages `integration`,
 `e2e_libvirt`, `e2e_libvirt_delete` and `e2e_boot` need libvirt and
 `/dev/kvm`, so a person runs these four stages on a machine with libvirt.
 
+The image and each release contain `bwrap`, the program of bubblewrap that
+starts another program without the network and without your home directory.
+The entry `bwrap` in `forge.yaml` names the Debian package and its sha256.
+The file `licenses/bwrap.LICENSE` holds the license and the addresses of the
+source code. A new version of `bwrap` changes both files. A job may start
+`bwrap` only when `container.allowUserNamespaces` in its `forge-ci.yaml`
+names the job.
+
 Each release carries `index.json`, the signed registry of engines. The
 registry names the address, the kind and the checksum of every engine
 program, and forge finds `forge://testenv-kind` there. The pipeline signs

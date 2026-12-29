@@ -63,6 +63,32 @@ build:
           { [ "$FORGE_PLATFORM" != "$(go env GOHOSTOS)/$(go env GOHOSTARCH)" ] || out="build/bin/git-lfs"; } &&
           install -D -m 0755 "$p" "$out"
 
+  - name: bwrap
+    src: .
+    dest: ./build/bin
+    engine: forge://generic-builder
+    platforms:
+      - linux/amd64
+      - linux/arm64
+    spec:
+      command: sh
+      args:
+        - "-c"
+        - >-
+          case "$FORGE_ARCH" in
+          amd64) sum=e02257507a93bbf4efc682873378967de1692e8794c09a04be801f4001d9cb58 ;;
+          arm64) sum=8fb89c2cc941e88349c23748b87acaff32a43fe1b308380a7bcc77309bd1ffe8 ;;
+          *) echo "bubblewrap has no pinned package for $FORGE_ARCH" >&2; exit 1 ;;
+          esac &&
+          package="$FORGE_OUT.deb" &&
+          mkdir -p "$(dirname "$FORGE_OUT")" &&
+          curl -fsSL --retry 5 -o "$package"
+          "https://snapshot.debian.org/archive/debian/20261015T030350Z/pool/main/b/bubblewrap/bubblewrap_0.13.1-1_$FORGE_ARCH.deb" &&
+          echo "$sum  $package" | sha256sum -c - &&
+          dpkg-deb --fsys-tarfile "$package" | tar -xO ./usr/bin/bwrap > "$FORGE_OUT" &&
+          chmod 0755 "$FORGE_OUT" &&
+          rm "$package"
+
   # The toolchain image: every command the members cross-built, on a base,
   # so a CI job runs the toolchain instead of building it. That is what
   # deletes the toolchainScript, and with it the `cd forge` that failed
@@ -114,6 +140,7 @@ build:
       # build loud rather than an image quietly missing a tool.
       from:
         - "."
+        - "licenses/*"
         - "../forge"
         - "../forge-ci"
         - "../forge-factory"
@@ -121,7 +148,7 @@ build:
       labels:
         org.opencontainers.image.source: https://github.com/alexandremahdhaoui/forge-self-factory
         org.opencontainers.image.description: The forge toolchain. Every command, on debian.
-        org.opencontainers.image.licenses: Apache-2.0
+        org.opencontainers.image.licenses: Apache-2.0 AND MIT AND LGPL-2.0-or-later
 
 test:
   - name: lint-license
