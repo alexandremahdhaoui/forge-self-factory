@@ -46,7 +46,7 @@ jobs:
     permissions:
       contents: write
     container:
-      image: ghcr.io/alexandremahdhaoui/forge:v0.67.0
+      image: ghcr.io/alexandremahdhaoui/forge:v0.68.0
     steps:
       - uses: actions/setup-go@v7
         with:
@@ -101,7 +101,7 @@ jobs:
     permissions:
       contents: write
     container:
-      image: ghcr.io/alexandremahdhaoui/forge:v0.67.0
+      image: ghcr.io/alexandremahdhaoui/forge:v0.68.0
     steps:
       - uses: actions/setup-go@v7
         with:
@@ -174,7 +174,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions: {}
     container:
-      image: ghcr.io/alexandremahdhaoui/forge:v0.67.0
+      image: ghcr.io/alexandremahdhaoui/forge:v0.68.0
     steps:
 
       - name: Bring back the private members
@@ -321,7 +321,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions: {}
     container:
-      image: ghcr.io/alexandremahdhaoui/forge:v0.67.0
+      image: ghcr.io/alexandremahdhaoui/forge:v0.68.0
     steps:
 
       - name: Bring back the private members
@@ -485,7 +485,7 @@ jobs:
       contents: write
       packages: write
     container:
-      image: ghcr.io/alexandremahdhaoui/forge:v0.67.0
+      image: ghcr.io/alexandremahdhaoui/forge:v0.68.0
     steps:
       - uses: actions/setup-go@v7
         with:
