@@ -1,0 +1,74 @@
+# Copyright 2026 Alexandre Mahdhaoui
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+name: prove-bubblewrap
+
+on:
+  push:
+    branches:
+      - prove-bubblewrap
+
+permissions: {}
+
+jobs:
+  sandbox:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: a job without options blocks bubblewrap
+            expected: blocked
+            options: --label proof=default
+          - name: bubblewrap needs the option seccomp
+            expected: blocked
+            options: --security-opt apparmor=runc --security-opt systempaths=unconfined
+          - name: bubblewrap needs the option apparmor=runc
+            expected: blocked
+            options: --security-opt seccomp=unconfined --security-opt apparmor=unconfined --security-opt systempaths=unconfined
+          - name: bubblewrap needs the option systempaths
+            expected: blocked
+            options: --security-opt seccomp=unconfined --security-opt apparmor=runc
+          - name: bubblewrap works with the three options
+            expected: works
+            options: --security-opt seccomp=unconfined --security-opt apparmor=runc --security-opt systempaths=unconfined
+    container:
+      image: ghcr.io/alexandremahdhaoui/forge:v0.69.0
+      options: ${{ matrix.options }}
+    steps:
+      - uses: actions/setup-go@v7
+        if: matrix.expected == 'works'
+        with:
+          go-version: "1.27.5"
+
+      - name: Install bubblewrap from the pinned package
+        run: |
+          curl -fsSL --retry 5 -o bubblewrap.deb https://snapshot.debian.org/archive/debian/20261015T030350Z/pool/main/b/bubblewrap/bubblewrap_0.13.1-1_amd64.deb
+          echo "e02257507a93bbf4efc682873378967de1692e8794c09a04be801f4001d9cb58  bubblewrap.deb" | sha256sum -c -
+          dpkg-deb --fsys-tarfile bubblewrap.deb | tar -xO ./usr/bin/bwrap > /usr/local/bin/bwrap
+          chmod 0755 /usr/local/bin/bwrap
+
+      - name: Start bubblewrap with the options of e2e-test-runner
+        run: |
+          git clone -q --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY.git" proof
+          sh proof/hack/prove-bubblewrap.sh ${{ matrix.expected }}
+
+      - name: Let e2e-test-runner play its cases in the sandbox
+        if: matrix.expected == 'works'
+        run: |
+          git clone -q --branch v0.69.0 --depth 1 https://github.com/alexandremahdhaoui/forge-dev-codegen.git
+          cd forge-dev-codegen
+          CGO_ENABLED=0 go test -count=1 -v -run TestTheReportCountsTheCasesAndNamesEachFailedOne ./cmd/e2e-test-runner
