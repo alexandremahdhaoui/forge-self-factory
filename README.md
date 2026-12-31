@@ -342,7 +342,9 @@ kinds of files. `SHA256SUMS` contains the digest of the archive with all built
 files and of the result of the job. `index.json` contains the digest of every
 engine program. The step writes one text for the image and one text for each
 platform of the image, with a digest and the name of the repository, so the
-build cannot choose the text of a signature. The job `release` runs
+build cannot choose the text of a signature. The step also signs one fixed test
+text with each private key. The next step uses this signature to prove that the
+private key belongs to its public key. The job `release` runs
 `forge-ci verify` before it uses a file of the job `build`, so a file that
 changed after the signature stops the release. The signature does not cover
 the result of the job `test`.
