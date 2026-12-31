@@ -46,7 +46,7 @@ jobs:
     permissions:
       contents: write
     container:
-      image: ghcr.io/alexandremahdhaoui/forge:v0.73.0
+      image: ghcr.io/alexandremahdhaoui/forge:v0.74.0
     steps:
       - uses: actions/setup-go@v7
         with:
@@ -101,7 +101,7 @@ jobs:
     permissions:
       contents: write
     container:
-      image: ghcr.io/alexandremahdhaoui/forge:v0.73.0
+      image: ghcr.io/alexandremahdhaoui/forge:v0.74.0
     steps:
       - uses: actions/setup-go@v7
         with:
@@ -131,6 +131,10 @@ jobs:
           # commit under test, not the image's.
           echo "FORGE_RUN_LOCAL_ENABLED=true" >> "$GITHUB_ENV"
           echo "FORGE_RUN_LOCAL_BASEDIR=$PWD/forge" >> "$GITHUB_ENV"
+
+      - name: Resolve the versions of every member
+        run: |
+          forge-factory lock
 
       - name: Evaluate next steps
         id: phase
@@ -174,7 +178,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions: {}
     container:
-      image: ghcr.io/alexandremahdhaoui/forge:v0.73.0
+      image: ghcr.io/alexandremahdhaoui/forge:v0.74.0
     steps:
 
       - name: Bring back the private members
@@ -256,6 +260,10 @@ jobs:
             ~/.cache/go-build
           key: toolchain-${{ runner.os }}-${{ steps.toolchain-key.outputs.key }}
 
+      - name: Go to the revision that this run tests
+        run: |
+          forge-factory checkout ${{ needs.evaluate.outputs.revision }}
+
       - name: Mark what was here before this job ran
         run: |
           mkdir -p .forge-ci/artifacts
@@ -321,7 +329,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions: {}
     container:
-      image: ghcr.io/alexandremahdhaoui/forge:v0.73.0
+      image: ghcr.io/alexandremahdhaoui/forge:v0.74.0
     steps:
 
       - name: Bring back the private members
@@ -370,6 +378,10 @@ jobs:
           # commit under test, not the image's.
           echo "FORGE_RUN_LOCAL_ENABLED=true" >> "$GITHUB_ENV"
           echo "FORGE_RUN_LOCAL_BASEDIR=$PWD/forge" >> "$GITHUB_ENV"
+
+      - name: Go to the revision that this run tests
+        run: |
+          forge-factory checkout ${{ needs.evaluate.outputs.revision }}
 
       - name: Bring back the record of test
         uses: actions/download-artifact@v8
@@ -485,7 +497,7 @@ jobs:
       contents: write
       packages: write
     container:
-      image: ghcr.io/alexandremahdhaoui/forge:v0.73.0
+      image: ghcr.io/alexandremahdhaoui/forge:v0.74.0
     steps:
       - uses: actions/setup-go@v7
         with:
@@ -515,6 +527,10 @@ jobs:
           # commit under test, not the image's.
           echo "FORGE_RUN_LOCAL_ENABLED=true" >> "$GITHUB_ENV"
           echo "FORGE_RUN_LOCAL_BASEDIR=$PWD/forge" >> "$GITHUB_ENV"
+
+      - name: Go to the revision that this run tests
+        run: |
+          forge-factory checkout ${{ needs.evaluate.outputs.revision }}
 
       - name: Bring back the record of test
         uses: actions/download-artifact@v8
