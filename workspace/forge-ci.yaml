@@ -346,10 +346,6 @@ engines:
       # keeps pinning its sha.
       ignoreRepos:
         - forge-self-register
-  # No assets glob: the build stage builds every command whose build entry
-  # declares platforms:, each recorded as an artifact named
-  # <name>_<os>_<arch>, and the release publishes exactly those records. A
-  # repo's own tool declares no platform and never leaves its repo.
 
   # The image door. It pushes to GHCR with the token Actions injects, so
   # there is no secret to create, seal or rotate - the workflow declares

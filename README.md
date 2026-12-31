@@ -22,8 +22,10 @@ testenv-vm that need no virtual machine. The stages `integration`,
 `e2e_libvirt`, `e2e_libvirt_delete` and `e2e_boot` need libvirt and
 `/dev/kvm`, so a person runs these four stages on a machine with libvirt.
 
-The image and each release contain `bwrap`, the program of bubblewrap that
-starts another program without the network and without your home directory.
+The image contains `git-lfs`, the program of git for large files, and `bwrap`,
+the program of bubblewrap that starts another program without the network and
+without your home directory. The page of a release offers neither of these two
+programs, because other people publish them.
 The entry `bwrap` in `forge.yaml` names the Debian package and its sha256.
 The file `licenses/bwrap.LICENSE` holds the license and the addresses of the
 source code. A new version of `bwrap` changes both files. A job may start
