@@ -218,10 +218,10 @@ engines:
         # release step needs contents:write on each member it tags.
         - name: FORGE_CI_GITHUB_TOKEN
           fromEnv: FORGE_CI_GITHUB_TOKEN
-        # The private Ed25519 key that signs the registry of engines. A run
-        # without this secret fails in its first job.
         - name: FORGE_REGISTRY_KEY
           fromEnv: FORGE_REGISTRY_KEY
+        - name: FORGE_IMAGE_KEY
+          fromEnv: FORGE_IMAGE_KEY
       workflows:
         - name: ci
           kind: command
@@ -269,7 +269,8 @@ engines:
           # release verifies the signature before it uses a file.
           signature:
             stage: build
-            secret: FORGE_REGISTRY_KEY
+            registrySigningKeySecret: FORGE_REGISTRY_KEY
+            imageSigningKeySecret: FORGE_IMAGE_KEY
           # Each release engine names its credential in its own spec. The
           # binary release uses the PAT; the image push uses the per-run
           # Actions token, because GHCR takes only that token or a classic
@@ -360,6 +361,7 @@ engines:
     manager: local
     spec:
       image: ghcr.io/alexandremahdhaoui/forge
+      publicKeys: ./forge-self-factory/image-keys.pem
       movingTags:
         - latest
       # GHCR accepts the per-run Actions token or a classic PAT with
@@ -746,6 +748,11 @@ stages:
         uses: []
         needs:
           - build-artifacts
+          - build-container
+      - name: image
+        engine: release-container
+        uses: []
+        needs:
           - build-container
 
   # Three publishes, declared the same way anything else is, in the order
