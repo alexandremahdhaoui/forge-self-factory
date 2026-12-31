@@ -140,12 +140,15 @@ of its own release.
 1. Run this command with bash in any directory. The command writes the private
    key to `~/keys-to-save`, writes the public key to `~/registry-keys/new.pem`
    and stores the private key in a new secret. When GitHub refuses the secret,
-   the command deletes both directories and you can run it again.
+   the command deletes both directories and you can run it again. The command
+   refuses a name that GitHub shows in its list of secrets already.
 
    ```sh
    (
      umask 077
-     secret=FORGE_REGISTRY_KEY_ML_DSA_65
+     secret=FORGE_REGISTRY_KEY_2
+     names=$(gh secret list -R alexandremahdhaoui/forge-self-factory --json name --jq '.[].name') || exit 1
+     ! printf '%s\n' "$names" | grep -qxF "$secret" || { echo "The secret $secret exists already, write a new name into the line secret="; exit 1; }
      for directory in ~/keys-to-save ~/registry-keys; do
        [ ! -e "$directory" ] || { echo "$directory exists, so another change of a key is not finished"; exit 1; }
      done
@@ -218,11 +221,11 @@ This table shows what happens after a mistake.
 
 | Mistake | Result |
 |---|---|
-| Step 2 with the new key at the top | The test of forge fails. Without the test, the job `release` stops with `bad signature` and publishes nothing. |
+| Step 2 with the new key at the top | The test of forge fails. Without the test, the job `build` stops with `wrong private key`, and nothing gets published. |
 | Step 2 without the new key in the file | The test of forge fails. Without the test, the programs of this release refuse the next release. |
-| Step 3 with the new key at the end, or a `go.mod` with the old commit | The test of forge fails for the wrong order. In both cases the job `release` stops with `bad signature` and publishes nothing. |
+| Step 3 with the new key at the end, or a `go.mod` with the old commit | The test of forge fails for the wrong order. In both cases the job `build` stops with `wrong private key`, and nothing gets published. |
 | A key with a missing letter or a missing line | The tests of forge fail. Every program that reads the file stops with `damaged key`. |
-| A key with one exchanged letter | No test finds this mistake, because the text is a different valid key. The job `release` of step 3 stops with `bad signature`. After you repair the key, the programs of step 2 refuse the next release. The command `cmp` in the steps finds it before the commit. |
+| A key with one exchanged letter | No test finds this mistake, because the text is a different valid key. The job `build` of step 3 stops with `wrong private key`. After you repair the key, the programs of step 2 refuse the next release. The command `cmp` in the steps finds it before the commit. |
 
 A lost secret on GitHub is no lost key when the password manager holds the copy.
 Write the copy to a file, and store it again with
@@ -258,12 +261,15 @@ registry of engines stays as it is when only the key for images is lost.
 1. Run this command with bash in any directory. The command writes the private
    key to `~/keys-to-save`, writes the public key to `~/image-keys/new.pem` and
    stores the private key in a new secret. When GitHub refuses the secret, the
-   command deletes both directories and you can run it again:
+   command deletes both directories and you can run it again. The command
+   refuses a name that GitHub shows in its list of secrets already.
 
    ```sh
    (
      umask 077
      secret=FORGE_IMAGE_KEY_2
+     names=$(gh secret list -R alexandremahdhaoui/forge-self-factory --json name --jq '.[].name') || exit 1
+     ! printf '%s\n' "$names" | grep -qxF "$secret" || { echo "The secret $secret exists already, write a new name into the line secret="; exit 1; }
      for directory in ~/keys-to-save ~/image-keys; do
        [ ! -e "$directory" ] || { echo "$directory exists, so another change of a key is not finished"; exit 1; }
      done
@@ -292,6 +298,8 @@ registry of engines stays as it is when only the key for images is lost.
    `signature.imageSigningKeySecret` in `workspace/forge-ci.yaml`. Write the new
    fingerprint into the section "Signature of the image". Commit both files and
    `image-keys.pem` together, and publish a release.
+   When the secret and `image-keys.pem` hold no pair, the job `build` stops with
+   `wrong private key`, and nothing gets published.
 4. Tell each person who checks images to download `image-keys.pem` again and to
    compare the new fingerprint. podman and cosign then refuse the images of
    older releases, because the old key signed them.
