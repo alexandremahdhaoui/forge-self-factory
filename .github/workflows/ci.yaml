@@ -46,7 +46,7 @@ jobs:
     permissions:
       contents: write
     container:
-      image: ghcr.io/alexandremahdhaoui/forge:v0.75.0
+      image: ghcr.io/alexandremahdhaoui/forge:v0.76.0
     steps:
       - uses: actions/setup-go@v7
         with:
@@ -101,7 +101,7 @@ jobs:
     permissions:
       contents: write
     container:
-      image: ghcr.io/alexandremahdhaoui/forge:v0.75.0
+      image: ghcr.io/alexandremahdhaoui/forge:v0.76.0
     steps:
       - uses: actions/setup-go@v7
         with:
@@ -178,7 +178,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions: {}
     container:
-      image: ghcr.io/alexandremahdhaoui/forge:v0.75.0
+      image: ghcr.io/alexandremahdhaoui/forge:v0.76.0
     steps:
 
       - name: Bring back the private members
@@ -329,7 +329,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions: {}
     container:
-      image: ghcr.io/alexandremahdhaoui/forge:v0.75.0
+      image: ghcr.io/alexandremahdhaoui/forge:v0.76.0
     steps:
 
       - name: Bring back the private members
@@ -436,29 +436,82 @@ jobs:
           LD_PRELOAD: ""
           LD_LIBRARY_PATH: ""
           SIGNING_KEY: ${{ secrets.FORGE_REGISTRY_KEY }}
+          IMAGE_SIGNING_KEY: ${{ secrets.FORGE_IMAGE_KEY }}
           SCRIPT: |
             set -eu
             export PATH=/usr/bin:/bin LC_ALL=C
-            sign() {
-              printf '%s\n' "$SIGNING_KEY" | env -i /usr/bin/openssl pkeyutl -sign -rawin -inkey /dev/stdin -in "$1" -out "$2" ||
-                { echo "::error::Signing failed: secret FORGE_REGISTRY_KEY of alexandremahdhaoui/forge-self-factory is not a private key in PEM format"; exit 1; }
-            }
-            if [ -z "$SIGNING_KEY" ]; then
-              echo "::error::Signing failed: secret FORGE_REGISTRY_KEY of alexandremahdhaoui/forge-self-factory is missing"
+            fail() {
+              echo "::error::Signing failed: $1"
               exit 1
-            fi
+            }
+            sign() {
+              [ -n "$2" ] || fail "secret $1 of alexandremahdhaoui/forge-self-factory is missing"
+              printf '%s\n' "$2" | env -i /usr/bin/openssl pkeyutl -sign -rawin -inkey /dev/stdin -in "$3" -out "$4" ||
+                fail "secret $1 of alexandremahdhaoui/forge-self-factory is not a private key in PEM format"
+            }
             rm -rf .forge-ci/signed/build
             mkdir -p .forge-ci/signed/build
+            public_key() {
+              [ -n "$2" ] || fail "secret $1 of alexandremahdhaoui/forge-self-factory is missing"
+              printf '%s\n' "$2" | env -i /usr/bin/openssl pkey -pubout -out "$3" ||
+                fail "secret $1 of alexandremahdhaoui/forge-self-factory is not a private key in PEM format"
+            }
+            public_key FORGE_REGISTRY_KEY "$SIGNING_KEY" .forge-ci/signed/build/registry.pem
+            public_key FORGE_IMAGE_KEY "$IMAGE_SIGNING_KEY" .forge-ci/signed/build/image.pem
+            if cmp -s .forge-ci/signed/build/registry.pem .forge-ci/signed/build/image.pem; then
+              fail "the secrets FORGE_REGISTRY_KEY and FORGE_IMAGE_KEY of alexandremahdhaoui/forge-self-factory hold the same key, and images need an own key"
+            fi
+            rm .forge-ci/signed/build/registry.pem .forge-ci/signed/build/image.pem
+            if [ -f .forge-ci/artifacts/images/index.json ]; then
+              lint() {
+                [ -f "$1" ] && [ ! -L "$1" ] || fail "$1 is missing or is no regular file"
+                [ "$(tr -d '\0\n' < "$1" | wc -c)" -eq "$(wc -c < "$1")" ] || fail "$1 has a form that forge-ci never writes"
+                key=$(grep -oE '"[A-Za-z.]+":' "$1" | grep -vxE '"(schemaVersion|mediaType|manifests|config|layers|size|digest|platform|architecture|os|variant|artifactType)":' | head -n 1 | tr -d '":')
+                [ -z "$key" ] || fail "$1 has the unknown key $key, and forge-ci never writes this key"
+                grep -qxE "$2" "$1" || fail "$1 has a form that forge-ci never writes"
+              }
+              digest_of() { sha256sum < "$1" | cut -c 1-64; }
+              lint .forge-ci/artifacts/images/index.json '[{]"schemaVersion":2,"mediaType":"application/vnd[.]oci[.]image[.]index[.]v1[+]json","manifests":\[[{]"mediaType":"application/vnd[.](oci[.]image[.]manifest[.]v1|docker[.]distribution[.]manifest[.]v2)[+]json","size":[0-9]+,"digest":"sha256:[0-9a-f]{64}"(,"platform":[{]"architecture":"[a-z0-9_]+","os":"[a-z0-9]+"(,"variant":"[a-z0-9.]+")?[}])?(,"artifactType":"application/vnd[.](oci[.]image[.]config|docker[.]container[.]image)[.]v1[+]json")?[}](,[{]"mediaType":"application/vnd[.](oci[.]image[.]manifest[.]v1|docker[.]distribution[.]manifest[.]v2)[+]json","size":[0-9]+,"digest":"sha256:[0-9a-f]{64}"(,"platform":[{]"architecture":"[a-z0-9_]+","os":"[a-z0-9]+"(,"variant":"[a-z0-9.]+")?[}])?(,"artifactType":"application/vnd[.](oci[.]image[.]config|docker[.]container[.]image)[.]v1[+]json")?[}])*\][}]'
+              digests=$(digest_of .forge-ci/artifacts/images/index.json)
+              for named in $(grep -oE '"digest":"sha256:[0-9a-f]{64}"' .forge-ci/artifacts/images/index.json | cut -c 18-81); do
+                lint ".forge-ci/artifacts/images/sha256-$named.json" '[{]"schemaVersion":2,"mediaType":"application/vnd[.](oci[.]image[.]manifest[.]v1|docker[.]distribution[.]manifest[.]v2)[+]json","config":[{]"mediaType":"application/vnd[.](oci[.]image[.]config|docker[.]container[.]image)[.]v1[+]json","size":[0-9]+,"digest":"sha256:[0-9a-f]{64}"[}],"layers":\[([{]"mediaType":"application/vnd[.](oci[.]image[.]layer[.]v1[.]tar([+](gzip|zstd))?|docker[.]image[.]rootfs[.]diff[.]tar([.]gzip)?)","size":[0-9]+,"digest":"sha256:[0-9a-f]{64}"[}](,[{]"mediaType":"application/vnd[.](oci[.]image[.]layer[.]v1[.]tar([+](gzip|zstd))?|docker[.]image[.]rootfs[.]diff[.]tar([.]gzip)?)","size":[0-9]+,"digest":"sha256:[0-9a-f]{64}"[}])*)?\][}]'
+                computed=$(digest_of ".forge-ci/artifacts/images/sha256-$named.json")
+                [ "$computed" = "$named" ] || fail ".forge-ci/artifacts/images/sha256-$named.json changed after the build"
+                digests="$digests $computed"
+              done
+              mkdir .forge-ci/signed/build/images
+              for digest in $digests; do
+                signature=".forge-ci/signed/build/images/sha256-$digest.sig"
+                printf '%s' '{"critical":{"identity":{"docker-reference":"ghcr.io/alexandremahdhaoui/forge"},"image":{"docker-manifest-digest":"sha256:'"$digest"'"},"type":"cosign container image signature"},"optional":{}}' > .forge-ci/signed/build/images/statement
+                sign FORGE_IMAGE_KEY "$IMAGE_SIGNING_KEY" .forge-ci/signed/build/images/statement "$signature"
+                [ "$(wc -c < "$signature")" -eq 64 ] || fail "secret FORGE_IMAGE_KEY of alexandremahdhaoui/forge-self-factory is not an Ed25519 key, and podman reads no other kind"
+              done
+              rm .forge-ci/signed/build/images/statement
+            else
+              echo "This job wrote no .forge-ci/artifacts/images/index.json, so it signs no image"
+            fi
             ls .forge-ci/carried/built-build.tar .forge-ci/records/${{ needs.evaluate.outputs.revision }}/build > /dev/null
             find .forge-ci/carried/built-build.tar .forge-ci/records/${{ needs.evaluate.outputs.revision }}/build -type f -print0 | sort -z | xargs -0 sha256sum > .forge-ci/signed/build/SHA256SUMS
             cat .forge-ci/signed/build/SHA256SUMS
-            sign .forge-ci/signed/build/SHA256SUMS .forge-ci/signed/build/SHA256SUMS.sig
+            sign FORGE_REGISTRY_KEY "$SIGNING_KEY" .forge-ci/signed/build/SHA256SUMS .forge-ci/signed/build/SHA256SUMS.sig
             if [ -f .forge-ci/artifacts/registry/index.json ]; then
-              sign .forge-ci/artifacts/registry/index.json .forge-ci/signed/build/index.json.sig
+              sign FORGE_REGISTRY_KEY "$SIGNING_KEY" .forge-ci/artifacts/registry/index.json .forge-ci/signed/build/index.json.sig
             fi
+            test_key() {
+              printf '%s' 'forge-ci signs this text only to test a private key' > .forge-ci/signed/build/key-test
+              sign "$1" "$2" .forge-ci/signed/build/key-test ".forge-ci/signed/build/test-of-$1.sig"
+              rm .forge-ci/signed/build/key-test
+            }
+            test_key FORGE_REGISTRY_KEY "$SIGNING_KEY"
+            test_key FORGE_IMAGE_KEY "$IMAGE_SIGNING_KEY"
         with:
           entrypoint: /bin/sh
           args: -c "eval \"$SCRIPT\""
+
+      - name: Compare each private key with its public key
+        run: |
+          forge-ci verify-key --secret FORGE_REGISTRY_KEY --signature .forge-ci/signed/build/test-of-FORGE_REGISTRY_KEY.sig --registry
+          forge-ci verify-key --secret FORGE_IMAGE_KEY --signature .forge-ci/signed/build/test-of-FORGE_IMAGE_KEY.sig --public-keys ./forge-self-factory/image-keys.pem
 
       - name: Keep what this job built for the jobs after it
         uses: actions/upload-artifact@v7
@@ -497,7 +550,7 @@ jobs:
       contents: write
       packages: write
     container:
-      image: ghcr.io/alexandremahdhaoui/forge:v0.75.0
+      image: ghcr.io/alexandremahdhaoui/forge:v0.76.0
     steps:
       - uses: actions/setup-go@v7
         with:
@@ -573,6 +626,9 @@ jobs:
           fi
           if [ -f .forge-ci/signed/build/index.json.sig ]; then
             cp .forge-ci/signed/build/index.json.sig .forge-ci/artifacts/registry/index.json.sig
+          fi
+          if [ -d .forge-ci/signed/build/images ]; then
+            cp .forge-ci/signed/build/images/*.sig .forge-ci/artifacts/images/
           fi
 
       - name: Mark what was here before this job ran
